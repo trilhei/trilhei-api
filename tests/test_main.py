@@ -19,7 +19,7 @@ class TaskIn(ApiModel):
     due_date: date
 
 
-sample = APIRouter(prefix="/api/v1/tasks")
+sample = APIRouter(prefix="/tasks")
 
 
 @sample.get("/fail")
@@ -35,7 +35,10 @@ async def save_task(task_id: UUID, data: TaskIn) -> TaskIn:
 @pytest.fixture
 def app() -> FastAPI:
     app = create_app(make_settings())
-    app.include_router(sample)
+    # Como um módulo de verdade: um router dentro do outro, cada um com a sua parte do endereço
+    version = APIRouter(prefix="/api/v1")
+    version.include_router(sample)
+    app.include_router(version)
     return app
 
 
