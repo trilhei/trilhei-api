@@ -1,0 +1,6 @@
+from src.api import router as api
+from src.$name.router import router
+
+
+def test_addresses_start_with_the_module_name() -> None:
+    assert f"{api.prefix}{router.prefix}" == "/api/v1/$path"
