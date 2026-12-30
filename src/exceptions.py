@@ -20,6 +20,12 @@ class ApiError(Exception):
     title: ClassVar[str]
 
 
+class DatabaseUnavailableError(ApiError):
+    status = 503
+    code = "database_unavailable"
+    title = "Database unavailable"
+
+
 def problem_response(
     request: Request,
     status: int,

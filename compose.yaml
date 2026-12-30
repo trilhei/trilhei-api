@@ -1,0 +1,23 @@
+name: trilhei-api
+
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: trilhei_owner
+      POSTGRES_PASSWORD: local-only
+      POSTGRES_DB: trilhei
+    # Só este computador alcança a porta
+    ports: ["127.0.0.1:${DB_PORT:?copie .env.example para .env}:5432"]
+    volumes:
+      - db-data:/var/lib/postgresql
+      - ./docker/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      # Pelo endereço de rede, porque o PostgreSQL ainda não o atende enquanto se prepara
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U trilhei_owner -d trilhei"]
+      interval: 1s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  db-data:
