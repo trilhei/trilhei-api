@@ -1,0 +1,8 @@
+# Só entra na imagem o que esta lista libera, para um .env nunca ir junto
+*
+!pyproject.toml
+!uv.lock
+!alembic.ini
+!migrations
+!src
+**/__pycache__

@@ -23,6 +23,8 @@ lint = { cmd = "ruff check .", help = "Procura erros no código" }
 format = { cmd = "ruff format .", help = "Formata o código" }
 format-check = { cmd = "ruff format --check .", help = "Confere a formatação sem mudar nada" }
 types = { cmd = "mypy", help = "Confere os tipos" }
+up = { cmd = "docker compose up --build --detach --wait api", help = "Sobe a API e o banco" }
+down = { cmd = "docker compose stop", help = "Para os dois, sem apagar os dados" }
 db = { cmd = "docker compose up --detach --wait db", help = "Sobe só o banco" }
 pytest = "pytest"
 test = { sequence = ["db", "pytest"], help = "Sobe o banco e roda os testes" }
