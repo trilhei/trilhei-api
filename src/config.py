@@ -21,7 +21,8 @@ class Settings(BaseSettings):
 
     environment: Environment
     database_url: DatabaseUrl
-    database_timeout: float = 10
+    # O SQLAlchemy gasta até mais 2 segundos para fechar uma conexão muda: 10 no total
+    database_timeout: float = 8
 
 
 class MigrationSettings(BaseSettings):

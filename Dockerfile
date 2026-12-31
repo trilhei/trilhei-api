@@ -4,7 +4,7 @@ ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_NO_DEV=1 UV_PYTHON_DOWNLOADS=0
 WORKDIR /app
 # Só estes dois mudam as bibliotecas, então a camada é reaproveitada quando o código muda
 COPY pyproject.toml uv.lock ./
-RUN uv sync --frozen
+RUN uv sync --locked
 
 FROM python:3.15-slim
 RUN useradd --no-create-home --uid 1000 api

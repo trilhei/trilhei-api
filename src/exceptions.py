@@ -9,7 +9,12 @@ from starlette.exceptions import HTTPException
 
 from src.schemas import FieldProblem, Problem
 
-HTTP_CODES = {404: "not_found", 405: "method_not_allowed", 413: "body_too_large"}
+HTTP_CODES = {
+    400: "invalid_request",
+    404: "not_found",
+    405: "method_not_allowed",
+    413: "body_too_large",
+}
 
 
 class ApiError(Exception):
@@ -50,6 +55,9 @@ def problem_response(
 
 
 async def handle_api_error(request: Request, error: ApiError) -> Response:
+    # Só o tipo da causa vai para o registro, como senha errada ou banco que não responde
+    if error.__cause__:
+        request.state.cause = type(error.__cause__).__name__
     return problem_response(request, error.status, error.code, error.title)
 
 

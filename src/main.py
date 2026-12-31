@@ -6,8 +6,8 @@ from fastapi import FastAPI
 from src import api
 from src.body_limit import BodyLimit
 from src.config import Environment, Settings
-from src.database import create_engine, is_available
-from src.exceptions import DatabaseUnavailableError, add_exception_handlers
+from src.database import check_database, create_engine
+from src.exceptions import add_exception_handlers
 from src.observability import RequestLog
 from src.schemas import Health, Problem
 
@@ -36,8 +36,7 @@ def create_app(settings: Settings) -> FastAPI:
     # Fora de /api/v1, porque quem o chama é a hospedagem, e ele não muda com o contrato
     @app.get("/api/health")
     async def health() -> Health:
-        if not await is_available(engine, settings.database_timeout):
-            raise DatabaseUnavailableError
+        await check_database(engine, settings.database_timeout)
         return Health()
 
     app.include_router(api.router)

@@ -16,7 +16,6 @@ SAME_MODULE = {
     "models": ("schemas", "service"),
     "schemas": ("models",),
 }
-OTHER_MODULE = ("models", "router")
 
 
 def imported_names(file: Path, package: str) -> set[str]:
@@ -28,7 +27,7 @@ def imported_names(file: Path, package: str) -> set[str]:
         elif isinstance(node, ast.ImportFrom):
             base = package.rsplit(".", node.level - 1)[0] if node.level else ""
             source = ".".join(part for part in (base, node.module) if part)
-            names |= {source} | {f"{source}.{alias.name}" for alias in node.names}
+            names |= {f"{source}.{alias.name}" for alias in node.names}
     return names
 
 
@@ -36,27 +35,30 @@ def is_inside(name: str, target: str) -> bool:
     return name == target or name.startswith(f"{target}.")
 
 
+def forbidden_place(name: str, module: str, layer: str, modules: set[str]) -> str | None:
+    """Biblioteca ou arquivo que esta camada não pode usar, ou `None` se ela pode."""
+    for library in LIBRARIES.get(layer, ()):
+        if is_inside(name, library):
+            return library
+    _, target, part = (*name.split("."), "", "", "")[:3]
+    if not name.startswith("src.") or target not in modules:
+        return None
+    # De outro módulo, só o serviço. O módulo inteiro também daria acesso ao resto
+    allowed = part not in SAME_MODULE.get(layer, ()) if target == module else part == "service"
+    if allowed:
+        return None
+    return f"src/{target}/{part}.py" if part.isidentifier() else f"src/{target}"
+
+
 def forbidden_imports(root: Path) -> list[str]:
-    modules = sorted(folder.name for folder in (root / "src").iterdir() if folder.is_dir())
+    source = root / "src"
+    modules = {folder.name for folder in source.iterdir() if folder.is_dir()}
     errors = set()
-    for file in sorted((root / "src").glob("*/*.py")):
-        module, layer = file.parent.name, file.stem
-        targets = {library: library for library in LIBRARIES.get(layer, ())}
-        targets |= {
-            f"src.{module}.{name}": f"src/{module}/{name}.py" for name in SAME_MODULE.get(layer, ())
-        }
-        targets |= {
-            f"src.{other}.{name}": f"src/{other}/{name}.py"
-            for other in modules
-            if other != module
-            for name in OTHER_MODULE
-        }
-        for name in imported_names(file, f"src.{module}"):
-            errors |= {
-                f"{file.relative_to(root)} -> {place}"
-                for target, place in targets.items()
-                if is_inside(name, target)
-            }
+    for file in source.glob("*/**/*.py"):
+        parts = file.relative_to(root).parts
+        for name in imported_names(file, ".".join(parts[:-1])):
+            if place := forbidden_place(name, parts[1], file.stem, modules):
+                errors.add(f"{file.relative_to(root)} -> {place}")
     return sorted(errors)
 
 
@@ -78,12 +80,20 @@ def test_api_01_5_project_respects_the_layers() -> None:
         ("models", "from src.a.schemas import ItemOut", "src/a/schemas.py"),
         ("models", "from src.a import service", "src/a/service.py"),
         ("schemas", "from src.a.models import Item", "src/a/models.py"),
+        ("service", "from src import b", "src/b"),
+        ("service", "import src.b as other", "src/b"),
+        ("service", "from src.b import *", "src/b"),
+        ("router", "from src.b.utils import clean", "src/b/utils.py"),
+        ("sub/service", "from src.b.models import Item", "src/b/models.py"),
+        ("sub/service", "from fastapi import HTTPException", "fastapi"),
     ],
 )
 def test_api_01_5_names_both_files(tmp_path: Path, layer: str, line: str, error: str) -> None:
     for module in ("a", "b"):
         (tmp_path / "src" / module).mkdir(parents=True)
-    (tmp_path / "src" / "a" / f"{layer}.py").write_text(line)
+    file = tmp_path / "src" / "a" / f"{layer}.py"
+    file.parent.mkdir(exist_ok=True)
+    file.write_text(line)
 
     assert forbidden_imports(tmp_path) == [f"src/a/{layer}.py -> {error}"]
 

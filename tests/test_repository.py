@@ -23,3 +23,9 @@ def test_api_01_6_example_only_points_to_this_computer() -> None:
 
     for name in ("DATABASE_URL", "MIGRATION_URL"):
         assert ":local-only@localhost:5432/" in (values[name] or "")
+
+
+def test_each_file_has_at_most_250_lines() -> None:
+    files = [file for folder in ("src", "scripts") for file in (ROOT / folder).rglob("*.py")]
+
+    assert [file.name for file in files if len(file.read_text().splitlines()) > 250] == []

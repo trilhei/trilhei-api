@@ -1,3 +1,4 @@
+import logging
 from collections.abc import AsyncIterator
 
 import httpx2
@@ -33,6 +34,13 @@ def make_client(app: FastAPI) -> httpx2.AsyncClient:
     return httpx2.AsyncClient(transport=httpx2.ASGITransport(app), base_url="http://test")
 
 
+async def get_health(database_url: str, database_timeout: float = 10) -> httpx2.Response:
+    settings = make_settings(database_url=database_url, database_timeout=database_timeout)
+    app = create_app(settings)
+    async with app.router.lifespan_context(app), make_client(app) as client:
+        return await client.get("/api/health")
+
+
 @pytest.fixture
 def app() -> FastAPI:
     """Aplicação sem banco. O teste que grava usa `database_url` ou `session`."""
@@ -43,6 +51,12 @@ def app() -> FastAPI:
 async def client(app: FastAPI) -> AsyncIterator[httpx2.AsyncClient]:
     async with make_client(app) as client:
         yield client
+
+
+@pytest.fixture
+def log(caplog: pytest.LogCaptureFixture) -> pytest.LogCaptureFixture:
+    caplog.set_level(logging.INFO, logger="trilhei")
+    return caplog
 
 
 @pytest.fixture(scope="session")

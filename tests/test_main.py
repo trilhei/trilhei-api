@@ -1,5 +1,4 @@
 import json
-import logging
 from collections.abc import AsyncIterator
 from datetime import date, datetime
 from uuid import UUID
@@ -40,12 +39,6 @@ def app() -> FastAPI:
     version.include_router(sample)
     app.include_router(version)
     return app
-
-
-@pytest.fixture
-def log(caplog: pytest.LogCaptureFixture) -> pytest.LogCaptureFixture:
-    caplog.set_level(logging.INFO, logger="trilhei")
-    return caplog
 
 
 TASK_ID = "0198f0a0-0000-7000-8000-000000000001"
@@ -166,6 +159,18 @@ async def test_invalid_field_is_named_without_the_value(
     assert (response.status_code, response.json()["code"]) == (422, "invalid_request")
     assert [error["field"] for error in response.json()["errors"]] == [field]
     assert "wrong-value" not in response.text
+
+
+async def test_a_body_that_is_not_text_follows_the_error_format(
+    client: httpx2.AsyncClient,
+) -> None:
+    response = await client.put(
+        f"/api/v1/tasks/{TASK_ID}",
+        content=b'{"title": "\xff"}',
+        headers={"Content-Type": "application/json"},
+    )
+
+    assert (response.status_code, response.json()["code"]) == (400, "invalid_request")
 
 
 @pytest.mark.parametrize("path", ["/nothing", "/api/v1/tasks/fail", "/openapi.json"])

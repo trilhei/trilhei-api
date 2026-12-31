@@ -4,6 +4,7 @@ from typing import Annotated
 
 from fastapi import Depends, Request
 from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
 
 from src.config import Settings
@@ -17,18 +18,28 @@ def create_engine(settings: Settings) -> AsyncEngine:
         pool_pre_ping=True,
         # A mensagem de erro não leva os valores da consulta
         hide_parameters=True,
-        connect_args={"timeout": settings.database_timeout},
+        # Um limite para conectar e outro para cada consulta
+        connect_args={
+            "timeout": settings.database_timeout,
+            "command_timeout": settings.database_timeout,
+        },
     )
 
 
-async def is_available(engine: AsyncEngine, limit: float) -> bool:
-    # Recusa, rede, senha e demora chegam como erros diferentes, e todos dizem o mesmo aqui
+async def check_database(engine: AsyncEngine, limit: float) -> None:
+    # Recusa, rede, senha e demora chegam como erros diferentes, e a resposta é a mesma
     try:
         async with asyncio.timeout(limit), engine.connect() as connection:
             await connection.execute(text("SELECT 1"))
-    except Exception:
-        return False
-    return True
+    except Exception as error:
+        raise DatabaseUnavailableError from error
+
+
+def is_lost(error: Exception) -> bool:
+    """O banco parou de responder, ou a conexão caiu."""
+    return isinstance(error, TimeoutError) or (
+        isinstance(error, DBAPIError) and error.connection_invalidated
+    )
 
 
 async def get_db(request: Request) -> AsyncIterator[AsyncSession]:
@@ -41,8 +52,14 @@ async def get_db(request: Request) -> AsyncIterator[AsyncSession]:
                 await session.connection()
         except Exception as error:
             raise DatabaseUnavailableError from error
-        yield session
-        await session.commit()
+        try:
+            yield session
+            await session.commit()
+        except Exception as error:
+            if not is_lost(error):
+                raise
+            await session.invalidate()
+            raise DatabaseUnavailableError from error
 
 
 # scope="function": o commit termina antes de a resposta sair. No padrão do FastAPI,
