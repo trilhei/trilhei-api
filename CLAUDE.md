@@ -2,6 +2,8 @@
 
 Servidor do Trilhei: Python, FastAPI assíncrono e PostgreSQL. O único cliente é o app, em [`trilhei-web`](https://github.com/trilhei/trilhei-web).
 
+O servidor existe para uma coisa: o login e a sincronização das quatro partes do app, que são tarefas, metas, foco e revisão. Nada além disso é proposto ou construído. O que ficou de fora está nos [limites do app](https://github.com/trilhei/trilhei-web/blob/main/docs/product.md#limites-do-app), e só a pessoa muda um limite (decisão 79). As tarefas que faltam, com os pré-requisitos, estão em [`tasks.md`](https://github.com/trilhei/trilhei-web/blob/main/docs/tasks.md), no `trilhei-web`.
+
 ## Onde está cada coisa
 Leia o que a tarefa pedir, antes de mudar o código:
 
@@ -31,7 +33,7 @@ Uma autorização vale só para o que foi pedido naquele momento.
 
 **Nunca faz:**
 - `git push --force`, `git reset --hard`, `git clean` ou reescrever histórico já enviado;
-- alterar outro repositório;
+- alterar outro repositório, fora a situação da própria tarefa em `tasks.md`, no `trilhei-web`;
 - commitar segredo ou dado pessoal, ou pedir para ver um segredo de produção;
 - escrever em arquivo, commit ou PR algo sobre a vida, o trabalho ou o contato de alguém: o repositório é público;
 - apagar, pular ou afrouxar teste para passar;
@@ -60,7 +62,7 @@ Se o código e os documentos discordarem, avise e corrija o que estiver errado, 
 
 ## Estado do plano
 - Especificação 13, parte 1 (base do servidor): pronta em 30/12/2026 ([plano](docs/plans/trilhei-api-setup.md)).
-- A ordem completa está em `docs/roadmap.md`. Uma entrega por vez.
+- A ordem está em `docs/roadmap.md`, e as tarefas, em [`tasks.md`](https://github.com/trilhei/trilhei-web/blob/main/docs/tasks.md). Uma entrega do servidor por vez, que pode correr ao lado de uma do app (decisão 80).
 
 ## Git
 - Uma branch por entrega: `type/short-description`.

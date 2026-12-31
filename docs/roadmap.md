@@ -1,6 +1,6 @@
 # Plano
 
-O que vem para o servidor. A ordem geral, com o app, fica no [`trilhei-web`](https://github.com/trilhei/trilhei-web/blob/main/docs/roadmap.md).
+O que vem para o servidor: só o login e a sincronização, dentro dos [limites do app](https://github.com/trilhei/trilhei-web/blob/main/docs/product.md#limites-do-app). As tarefas, com os pré-requisitos, estão em [`tasks.md`](https://github.com/trilhei/trilhei-web/blob/main/docs/tasks.md). A ordem geral, com o app, fica no [`trilhei-web`](https://github.com/trilhei/trilhei-web/blob/main/docs/roadmap.md).
 
 | Ordem | Entrega | Especificação | Situação |
 | ----- | ------- | ------------- | -------- |
