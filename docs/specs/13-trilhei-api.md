@@ -105,7 +105,7 @@ O princípio 3, dos dados da pessoa, só muda com a [especificação 8](https://
 | 2 | Servidor na Vercel e banco no Neon | Não |
 | 3 | Contrato entre o app e o servidor | Não |
 
-O app vem primeiro. A parte 1 começa depois da etapa 2 do TypeScript no [app](https://github.com/trilhei/trilhei-web/blob/main/docs/specs/12-trilhei-web.md#ordem-do-typescript), quando os formatos já estão definidos e em inglês. Daí em diante os dois se alternam, com uma entrega aberta por vez.
+O app vem primeiro. A parte 1 começa depois da etapa 2 do TypeScript no [app](https://github.com/trilhei/trilhei-web/blob/main/docs/specs/12-trilhei-web.md#ordem-do-typescript), quando os formatos já estão definidos e em inglês. Daí em diante, cada um pode ter uma entrega aberta, na ordem das [tarefas](https://github.com/trilhei/trilhei-web/blob/main/docs/tasks.md) (decisão 80).
 
 ## Premissas e dúvidas
 
