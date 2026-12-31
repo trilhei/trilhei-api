@@ -378,7 +378,7 @@ Os testes usam um PostgreSQL de verdade, em contêiner, porque um banco diferent
 
 | Requisito | História | Parte | Situação |
 | --------- | -------- | ----- | -------- |
-| API-01 | P1: Base que sobe com um comando | 1 | Pronto no código, falta rodar no GitHub |
+| API-01 | P1: Base que sobe com um comando | 1 | Pronto em 30/12/2026 |
 | API-02 | P1: Servidor no ar | 2 | Critérios 1 e 3 a 7 testados no computador. Falta publicar e separar os bancos |
 | API-03 | P1: Contrato com o app | 3 | Critérios 1 e 2 prontos |
 
