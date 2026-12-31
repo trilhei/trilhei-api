@@ -22,3 +22,11 @@ class Settings(BaseSettings):
     environment: Environment
     database_url: DatabaseUrl
     database_timeout: float = 10
+
+
+class MigrationSettings(BaseSettings):
+    """Endereço do dono das tabelas. Fica fora de `Settings` porque a API não o recebe."""
+
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore", hide_input_in_errors=True)
+
+    migration_url: DatabaseUrl

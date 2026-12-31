@@ -70,6 +70,7 @@ jobs:
         with:
           version: 0.13.6
       - run: uv sync --frozen
+      - run: cp .env.example .env
       - run: uv run poe test
 
   security:

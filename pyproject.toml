@@ -5,9 +5,12 @@ description = "Servidor do Trilhei"
 readme = "README.md"
 requires-python = "==3.15.*"
 dependencies = [
+    "alembic>=1.20.1",
+    "asyncpg>=0.32.0",
     "fastapi>=0.170.8",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.4",
+    "sqlalchemy[asyncio]>=2.1.10",
     "uvicorn>=0.58.0",
 ]
 
@@ -20,7 +23,11 @@ lint = { cmd = "ruff check .", help = "Procura erros no código" }
 format = { cmd = "ruff format .", help = "Formata o código" }
 format-check = { cmd = "ruff format --check .", help = "Confere a formatação sem mudar nada" }
 types = { cmd = "mypy", help = "Confere os tipos" }
-test = { cmd = "pytest", help = "Roda os testes" }
+db = { cmd = "docker compose up --detach --wait db", help = "Sobe só o banco" }
+pytest = "pytest"
+test = { sequence = ["db", "pytest"], help = "Sobe o banco e roda os testes" }
+migrate = { cmd = "alembic upgrade head", help = "Aplica as migrações no banco do .env" }
+create-migration = { cmd = "alembic revision --autogenerate --message \"${message}\"", args = [{ name = "message", options = ["--message"], required = true }], help = "Cria uma migração com a diferença entre os modelos e o banco" }
 security = { shell = "uv export --quiet --frozen --no-dev --no-emit-project | pip-audit --disable-pip --require-hashes -r /dev/stdin", help = "Procura biblioteca com falha conhecida" }
 check = { sequence = ["lint", "format-check", "types", "test", "security"], help = "Todas as verificações, antes do push" }
 
