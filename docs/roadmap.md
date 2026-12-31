@@ -4,7 +4,7 @@ O que vem para o servidor. A ordem geral, com o app, fica no [`trilhei-web`](htt
 
 | Ordem | Entrega | Especificação | Situação |
 | ----- | ------- | ------------- | -------- |
-| 1 | Base que sobe com um comando | [13, parte 1](specs/13-trilhei-api.md) | Pronta no computador. Falta rodar no GitHub |
+| 1 | Base que sobe com um comando | [13, parte 1](specs/13-trilhei-api.md) | Pronta em 30/12/2026, na `main` e com a verificação passando |
 | 2 | Servidor na Vercel e banco no Neon | [13, parte 2](specs/13-trilhei-api.md) | Aprovada, falta o plano |
 | 3 | Contrato com o app | [13, parte 3](specs/13-trilhei-api.md) | Aprovada, falta o plano |
 | 4 | Conta por convite | [8, parte 3](https://github.com/trilhei/trilhei-web/blob/main/docs/specs/08-account-and-sync.md) | Depois do nome e do endereço novos |

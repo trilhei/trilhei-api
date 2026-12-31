@@ -4,7 +4,7 @@
 
 **Especificação:** [13, parte 1](../specs/13-trilhei-api.md#entregas) (API-01) e [14](https://github.com/trilhei/trilhei-web/blob/main/docs/specs/14-engineering-rules.md) (COM-01 e COM-02)
 
-**Situação:** aprovado em 30/12/2026. Tarefas 1 a 6 prontas no computador, falta a 7
+**Situação:** aprovado em 30/12/2026. Concluído no mesmo dia
 
 **Arquitetura:** um projeto Python com FastAPI, dividido por domínio. A imagem do `Dockerfile` é a mesma no computador, na Vercel e, depois, na AWS. O repositório nasce na máquina e vai para o GitHub no fim.
 
@@ -173,13 +173,11 @@ O banco tem dois usuários. `trilhei_owner` é dono das tabelas e só roda migra
 
 ### Tarefa 7: GitHub
 
-- [ ] Criar `trilhei/trilhei-api`, público, sem licença, com a recusa de segredos no push e o alerta de biblioteca vulnerável ligados
-- [ ] Proteger a `main`: só por PR, com os jobs obrigatórios e a branch atualizada antes do merge. Assim, dois PRs com migração ao mesmo tempo não passam juntos
-- [ ] Exigir cinco jobs no começo. `Build` e `Contract` passam a ser exigidos quando entrarem na `main`, porque um job obrigatório que o PR não tem espera para sempre
-- [ ] Enviar as branches e abrir os PRs, com a revisão do segundo agente
-- [ ] Provar a proteção com um PR de teste quebrado, que é fechado sem merge
-
-Esta tarefa espera o GitHub Actions voltar a rodar, como os PRs do `trilhei-web`. As tarefas 1 a 6 não dependem dele.
+- [x] Criar `trilhei/trilhei-api`, público, sem licença, com a recusa de segredos no push e o alerta de biblioteca vulnerável ligados
+- [x] Proteger a `main`: só por PR, com os jobs obrigatórios e a branch atualizada antes do merge. Assim, dois PRs com migração ao mesmo tempo não passam juntos
+- [x] Exigir cinco jobs no começo. `Build` e `Contract` passam a ser exigidos quando entrarem na `main`, porque um job obrigatório que o PR não tem espera para sempre
+- [x] Enviar as branches e abrir os PRs, com a revisão do segundo agente
+- [x] Provar a proteção com um PR de teste quebrado, que é fechado sem merge
 
 ## Casos fáceis de esquecer
 

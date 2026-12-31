@@ -59,7 +59,7 @@ Se o código e os documentos discordarem, avise e corrija o que estiver errado, 
 - O teste vem antes do código. Durante a tarefa, rode os testes do que mudou. No fim da entrega e antes do push, rode `uv run poe check`.
 
 ## Estado do plano
-- Especificação 13, parte 1 (base do servidor): pronta no computador, falta rodar no GitHub ([plano](docs/plans/trilhei-api-setup.md)).
+- Especificação 13, parte 1 (base do servidor): pronta em 30/12/2026 ([plano](docs/plans/trilhei-api-setup.md)).
 - A ordem completa está em `docs/roadmap.md`. Uma entrega por vez.
 
 ## Git

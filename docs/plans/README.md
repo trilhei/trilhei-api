@@ -4,4 +4,4 @@ Nenhum código começa antes da aprovação do plano. [O que um plano tem](https
 
 | Plano | Especificação | Situação |
 | ----- | ------------- | -------- |
-| [Base do servidor](trilhei-api-setup.md) | [13, parte 1](../specs/13-trilhei-api.md) | Aprovado em 30/12/2026. Falta a tarefa 7, no GitHub |
+| [Base do servidor](trilhei-api-setup.md) | [13, parte 1](../specs/13-trilhei-api.md) | Concluído em 30/12/2026 |
