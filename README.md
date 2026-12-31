@@ -25,7 +25,7 @@ Todos começam com `uv run poe`.
 | ------- | --------- |
 | `up` e `down` | Sobe e para a API e o banco. Parar mantém os dados |
 | `db` | Sobe só o banco |
-| `test` | Sobe o banco e roda os testes |
+| `test` | Sobe o banco, roda os testes e mostra as linhas de `src/` sem teste |
 | `lint`, `types` e `format` | Procura erros, confere os tipos e formata |
 | `check` | Todas as verificações, antes do push |
 | `create-module --module <nome>` | Cria um módulo no formato do projeto |

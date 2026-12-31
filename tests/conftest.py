@@ -1,3 +1,4 @@
+import logging
 from collections.abc import AsyncIterator
 
 import httpx2
@@ -12,7 +13,8 @@ from src.database import get_db
 from src.main import create_app
 from tests.database import TestUrls, alembic_config, recreate_database, url_for
 
-UNUSED_DATABASE = "postgresql+asyncpg://nobody:hidden-password@localhost:1/none"
+# Pelo número, porque `localhost` também pode ser IPv6, e o erro de cada caso tem outro nome
+UNUSED_DATABASE = "postgresql+asyncpg://nobody:hidden-password@127.0.0.1:1/none"
 
 
 def make_settings(
@@ -33,6 +35,13 @@ def make_client(app: FastAPI) -> httpx2.AsyncClient:
     return httpx2.AsyncClient(transport=httpx2.ASGITransport(app), base_url="http://test")
 
 
+async def get_health(database_url: str, database_timeout: float = 10) -> httpx2.Response:
+    settings = make_settings(database_url=database_url, database_timeout=database_timeout)
+    app = create_app(settings)
+    async with app.router.lifespan_context(app), make_client(app) as client:
+        return await client.get("/api/health")
+
+
 @pytest.fixture
 def app() -> FastAPI:
     """Aplicação sem banco. O teste que grava usa `database_url` ou `session`."""
@@ -43,6 +52,12 @@ def app() -> FastAPI:
 async def client(app: FastAPI) -> AsyncIterator[httpx2.AsyncClient]:
     async with make_client(app) as client:
         yield client
+
+
+@pytest.fixture
+def log(caplog: pytest.LogCaptureFixture) -> pytest.LogCaptureFixture:
+    caplog.set_level(logging.INFO, logger="trilhei")
+    return caplog
 
 
 @pytest.fixture(scope="session")

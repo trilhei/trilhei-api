@@ -23,7 +23,7 @@ def check_name(name: str, root: Path) -> None:
         raise ModuleRefusedError(
             f"Nome inválido: {name!r}. Use letras minúsculas, números e _, como em study_plans"
         )
-    for place in (root / "src" / name, root / "src" / f"{name}.py"):
+    for place in (root / "src" / name, root / "src" / f"{name}.py", root / "tests" / name):
         if place.exists():
             raise ModuleRefusedError(f"Já existe: {place.relative_to(root)}")
 

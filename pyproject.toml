@@ -27,7 +27,8 @@ up = { cmd = "docker compose up --build --detach --wait api", help = "Sobe a API
 down = { cmd = "docker compose stop", help = "Para os dois, sem apagar os dados" }
 db = { cmd = "docker compose up --detach --wait db", help = "Sobe só o banco" }
 pytest = "pytest"
-test = { sequence = ["db", "pytest"], help = "Sobe o banco e roda os testes" }
+coverage = "pytest --cov=src --cov-report=term-missing:skip-covered"
+test = { sequence = ["db", "coverage"], help = "Sobe o banco, roda os testes e mostra as linhas sem teste" }
 migrate = { cmd = "alembic upgrade head", help = "Aplica as migrações no banco do .env" }
 create-migration = { cmd = "alembic revision --autogenerate --message \"${message}\"", args = [{ name = "message", options = ["--message"], required = true }], help = "Cria uma migração com a diferença entre os modelos e o banco" }
 create-module = { cmd = "python -m scripts.create_module", help = "Cria um módulo: --module <nome>" }

@@ -34,7 +34,7 @@ A divisão dentro de um módulo e quem pode chamar quem estão na [especificaç�
 6. O commit termina, e só então a resposta sai
 7. `RequestLog` grava uma linha, com o tempo e o resultado
 
-Um erro até o passo 6 desfaz o que o pedido gravou.
+Um erro até o passo 6 desfaz o que o pedido gravou. Se o banco parar de responder em qualquer consulta, a resposta é 503 em até 10 segundos: 8 de espera e até 2 para o SQLAlchemy fechar a conexão.
 
 ## Banco
 
@@ -53,6 +53,7 @@ A primeira migração dá à API o acesso a toda tabela criada depois. No comput
 
 ## Armadilhas
 
+- **`TimeoutError` dentro de uma rota vira 503 de banco.** Um módulo que chamar outro serviço trata a demora dele antes, no `service.py`.
 - **O commit e a resposta.** No padrão do FastAPI, a resposta sai antes do commit, e a pessoa veria 200 em um commit que falhou. `DbSession` usa `scope="function"` por isso.
 - **O limite de tamanho do FastAPI** responde em texto puro, sem o código do pedido. Não use `max_body_size`.
 - **A rota no registro.** A rota de um módulo só conhece a parte dela. O endereço inteiro vem de um dado interno do FastAPI, em `route_template()`. Se uma versão nova mudar esse lugar, `test_log_has_one_line_without_personal_data` falha.

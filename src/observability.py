@@ -4,6 +4,7 @@ import sys
 import time
 import traceback
 from datetime import UTC, datetime
+from pathlib import Path
 from uuid import uuid7
 
 from starlette.datastructures import MutableHeaders
@@ -13,6 +14,8 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 from src.exceptions import problem_response
 
 logger = logging.getLogger("trilhei")
+
+PROJECT = Path(__file__).parent.parent
 
 
 def configure_logging() -> None:
@@ -24,10 +27,18 @@ def configure_logging() -> None:
 
 
 def describe_error(error: Exception) -> str:
-    """Tipo, arquivo e linha. A mensagem fica de fora: a de um erro de banco pode ter dados."""
+    """Tipo, arquivo e linha. A mensagem fica de fora: a de um erro de banco pode ter dados.
+
+    A linha é a última do nosso código, porque a da biblioteca é a mesma em todo erro de banco.
+    """
     frames = traceback.extract_tb(error.__traceback__)
-    place = f" {frames[-1].filename}:{frames[-1].lineno}" if frames else ""
+    ours = [frame for frame in frames if is_ours(Path(frame.filename))]
+    place = "".join(f" {frame.filename}:{frame.lineno}" for frame in (ours or frames)[-1:])
     return f"{type(error).__name__}{place}"
+
+
+def is_ours(file: Path) -> bool:
+    return file.is_relative_to(PROJECT) and "site-packages" not in file.parts
 
 
 def route_template(scope: Scope) -> str | None:
@@ -74,6 +85,7 @@ class RequestLog:
 
         try:
             await self.app(scope, receive, send_with_headers)
+            error_place = getattr(request.state, "cause", None)
         except Exception as error:
             error_place = describe_error(error)
             if status is None:
