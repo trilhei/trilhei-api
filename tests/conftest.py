@@ -13,7 +13,8 @@ from src.database import get_db
 from src.main import create_app
 from tests.database import TestUrls, alembic_config, recreate_database, url_for
 
-UNUSED_DATABASE = "postgresql+asyncpg://nobody:hidden-password@localhost:1/none"
+# Pelo número, porque `localhost` também pode ser IPv6, e o erro de cada caso tem outro nome
+UNUSED_DATABASE = "postgresql+asyncpg://nobody:hidden-password@127.0.0.1:1/none"
 
 
 def make_settings(
