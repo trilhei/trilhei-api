@@ -250,7 +250,7 @@ Todos seguem o [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457), com `type`, `
 | Migração | Do zero e da versão anterior | PostgreSQL de verdade |
 | Imagem | O contêiner sobe e `/api/health` responde | PostgreSQL de verdade |
 
-O banco não é trocado por um falso, e a cobertura aparece no PR como informação.
+O banco não é trocado por um falso, e a cobertura aparece no job `Tests` como informação.
 
 ## Preparação para a AWS
 

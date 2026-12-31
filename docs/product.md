@@ -20,9 +20,9 @@ O contrato completo está em [`openapi.json`](../openapi.json).
 | Endereço que não existe | 404 | `not_found` |
 | Método errado | 405 | `method_not_allowed` |
 | Corpo grande demais | 413 | `body_too_large` |
-| Formato errado | 422 | `invalid_request` |
+| Formato errado | 422, ou 400 se o corpo não puder ser lido como texto | `invalid_request` |
 | Erro inesperado | 500 | `unexpected_error` |
-| Banco fora | 503 | `database_unavailable` |
+| Banco fora, mudo ou com a conexão perdida no meio do pedido | 503 | `database_unavailable` |
 
 ## O que não faz
 

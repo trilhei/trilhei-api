@@ -26,6 +26,10 @@
 | O `docker/init.sql` só cria o usuário da API. A permissão dele fica na primeira migração | Ela vale por banco, e o de teste e o do Neon também precisam dela |
 | `poe down` para os contêineres, sem apagá-los | Os dados continuam lá, sem depender de nenhuma opção |
 | O `.env.example` entrou na tarefa 3 | O banco dos testes já o usa |
+| Um limite também para cada consulta, e o banco mudo vira 503 | A revisão mostrou um pedido preso por 60 segundos quando o banco parava no meio dele |
+| O registro aponta a última linha do nosso código | Em todo erro de banco, a linha era a mesma, dentro da biblioteca |
+| A verificação usa `uv sync --locked` | Com `--frozen`, uma biblioteca fora do `uv.lock` passava sem aviso |
+| De outro módulo, só o `service.py` pode ser importado | Importar o módulo inteiro escapava do teste de camadas |
 
 ## Cinco pontos que mudam o texto aprovado
 
@@ -170,7 +174,8 @@ O banco tem dois usuários. `trilhei_owner` é dono das tabelas e só roda migra
 ### Tarefa 7: GitHub
 
 - [ ] Criar `trilhei/trilhei-api`, público, sem licença, com a recusa de segredos no push e o alerta de biblioteca vulnerável ligados
-- [ ] Proteger a `main`: só por PR, com os sete jobs obrigatórios e a branch atualizada antes do merge. Assim, dois PRs com migração ao mesmo tempo não passam juntos
+- [ ] Proteger a `main`: só por PR, com os jobs obrigatórios e a branch atualizada antes do merge. Assim, dois PRs com migração ao mesmo tempo não passam juntos
+- [ ] Exigir cinco jobs no começo. `Build` e `Contract` passam a ser exigidos quando entrarem na `main`, porque um job obrigatório que o PR não tem espera para sempre
 - [ ] Enviar as branches e abrir os PRs, com a revisão do segundo agente
 - [ ] Provar a proteção com um PR de teste quebrado, que é fechado sem merge
 

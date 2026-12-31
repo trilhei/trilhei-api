@@ -9,6 +9,7 @@ Os princípios comuns de código estão na [especificação 14](https://github.c
 - Nada que trava dentro de `async def`. Conta pesada vai para outra thread.
 - Classe em `PascalCase`, função em `snake_case`, e valor fixo como `StrEnum`.
 - Comentário só quando explica um motivo que o código não mostra.
+- Arquivo de até 250 linhas, com um assunto só.
 - Camada, arquivo ou biblioteca nova só com um problema de hoje.
 
 ## Endereços
@@ -20,7 +21,8 @@ As [convenções da API](specs/13-trilhei-api.md#convenções-da-api) dizem como
 1. Mude o `models.py`.
 2. Rode `uv run poe db`, `uv run poe migrate` e `uv run poe create-migration --message "add task table"`.
 3. Leia o arquivo criado. O Alembic não percebe tudo, como uma coluna que mudou de nome.
-4. Rode `uv run poe format` e os testes.
+4. Em uma coluna com `StrEnum`, confira duas coisas: os valores gravados precisam ser os do contrato, como `high`, e o `downgrade` precisa apagar o tipo. O Alembic erra as duas.
+5. Rode `uv run poe format` e os testes.
 
 Uma migração que já entrou na `main` não é editada. A correção é uma migração nova.
 
