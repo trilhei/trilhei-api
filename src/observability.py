@@ -30,6 +30,17 @@ def describe_error(error: Exception) -> str:
     return f"{type(error).__name__}{place}"
 
 
+def route_template(scope: Scope) -> str | None:
+    """Endereço da rota sem os valores, como `/api/v1/tasks/{task_id}`.
+
+    A rota de um módulo só conhece a parte dela. O endereço inteiro fica em um dado interno do
+    FastAPI, e um teste avisa se uma versão nova mudar esse lugar.
+    """
+    context = scope.get("fastapi", {}).get("effective_route_context")
+    path = getattr(context, "path", None) or getattr(scope.get("route"), "path", None)
+    return path if isinstance(path, str) else None
+
+
 class RequestLog:
     """Camada mais externa: cria o código do pedido, grava uma linha e responde o erro inesperado.
 
@@ -69,12 +80,11 @@ class RequestLog:
                 response = problem_response(request, 500, "unexpected_error")
                 await response(scope, receive, send_with_headers)
         finally:
-            route = scope.get("route")
             line = {
                 "time": datetime.now(UTC).isoformat(timespec="milliseconds"),
                 "requestId": request_id,
                 "method": scope["method"],
-                "route": getattr(route, "path", None),
+                "route": route_template(scope),
                 "status": status,
                 "durationMs": round((time.perf_counter() - start) * 1000),
                 "error": error_place,

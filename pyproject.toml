@@ -30,8 +30,11 @@ pytest = "pytest"
 test = { sequence = ["db", "pytest"], help = "Sobe o banco e roda os testes" }
 migrate = { cmd = "alembic upgrade head", help = "Aplica as migrações no banco do .env" }
 create-migration = { cmd = "alembic revision --autogenerate --message \"${message}\"", args = [{ name = "message", options = ["--message"], required = true }], help = "Cria uma migração com a diferença entre os modelos e o banco" }
+create-module = { cmd = "python -m scripts.create_module", help = "Cria um módulo: --module <nome>" }
+openapi = { cmd = "python -m scripts.export_openapi", help = "Atualiza o openapi.json" }
+contract = { cmd = "python -m scripts.export_openapi --check", help = "Confere se o openapi.json acompanha o código" }
 security = { shell = "uv export --quiet --frozen --no-dev --no-emit-project | pip-audit --disable-pip --require-hashes -r /dev/stdin", help = "Procura biblioteca com falha conhecida" }
-check = { sequence = ["lint", "format-check", "types", "test", "security"], help = "Todas as verificações, antes do push" }
+check = { sequence = ["lint", "format-check", "types", "test", "contract", "security"], help = "Todas as verificações, antes do push" }
 
 [tool.ruff]
 line-length = 100
@@ -50,7 +53,10 @@ select = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101"] # assert é a forma de conferir no pytest
+# S101: assert é a forma de conferir no pytest
+# S603: comando sem shell, que só roda no computador e na verificação
+"tests/**" = ["S101", "S603"]
+"scripts/**" = ["S603"]
 
 [tool.mypy]
 files = ["."]
