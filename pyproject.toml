@@ -4,7 +4,15 @@ version = "0.1.0"
 description = "Servidor do Trilhei"
 readme = "README.md"
 requires-python = "==3.15.*"
-dependencies = []
+dependencies = [
+    "alembic>=1.20.1",
+    "asyncpg>=0.32.0",
+    "fastapi>=0.170.8",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "sqlalchemy[asyncio]>=2.1.10",
+    "uvicorn>=0.58.0",
+]
 
 [tool.uv]
 # O projeto roda da própria pasta, sem virar um pacote instalado
@@ -15,9 +23,19 @@ lint = { cmd = "ruff check .", help = "Procura erros no código" }
 format = { cmd = "ruff format .", help = "Formata o código" }
 format-check = { cmd = "ruff format --check .", help = "Confere a formatação sem mudar nada" }
 types = { cmd = "mypy", help = "Confere os tipos" }
-test = { cmd = "pytest", help = "Roda os testes" }
+up = { cmd = "docker compose up --build --detach --wait api", help = "Sobe a API e o banco" }
+down = { cmd = "docker compose stop", help = "Para os dois, sem apagar os dados" }
+db = { cmd = "docker compose up --detach --wait db", help = "Sobe só o banco" }
+pytest = "pytest"
+coverage = "pytest --cov=src --cov-report=term-missing:skip-covered"
+test = { sequence = ["db", "coverage"], help = "Sobe o banco, roda os testes e mostra as linhas sem teste" }
+migrate = { cmd = "alembic upgrade head", help = "Aplica as migrações no banco do .env" }
+create-migration = { cmd = "alembic revision --autogenerate --message \"${message}\"", args = [{ name = "message", options = ["--message"], required = true }], help = "Cria uma migração com a diferença entre os modelos e o banco" }
+create-module = { cmd = "python -m scripts.create_module", help = "Cria um módulo: --module <nome>" }
+openapi = { cmd = "python -m scripts.export_openapi", help = "Atualiza o openapi.json" }
+contract = { cmd = "python -m scripts.export_openapi --check", help = "Confere se o openapi.json acompanha o código" }
 security = { shell = "uv export --quiet --frozen --no-dev --no-emit-project | pip-audit --disable-pip --require-hashes -r /dev/stdin", help = "Procura biblioteca com falha conhecida" }
-check = { sequence = ["lint", "format-check", "types", "test", "security"], help = "Todas as verificações, antes do push" }
+check = { sequence = ["lint", "format-check", "types", "test", "contract", "security"], help = "Todas as verificações, antes do push" }
 
 [tool.ruff]
 line-length = 100
@@ -36,13 +54,17 @@ select = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101"] # assert é a forma de conferir no pytest
+# S101: assert é a forma de conferir no pytest
+# S603: comando sem shell, que só roda no computador e na verificação
+"tests/**" = ["S101", "S603"]
+"scripts/**" = ["S603"]
 
 [tool.mypy]
 files = ["."]
 strict = true
 disallow_any_explicit = true
 warn_unreachable = true
+plugins = ["pydantic.mypy"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -54,6 +76,7 @@ asyncio_default_fixture_loop_scope = "function"
 
 [dependency-groups]
 dev = [
+    "httpx2>=2.18.4",
     "mypy>=2.5.0",
     "pip-audit>=2.10.1",
     "poethepoet>=0.49.0",

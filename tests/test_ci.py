@@ -20,3 +20,10 @@ def test_token_can_only_read_the_repository() -> None:
 
     assert re.findall(r"^permissions:\n  contents: read$", workflows, re.MULTILINE)
     assert not re.search(r": write\b", workflows)
+
+
+def test_versions_come_from_the_lock_file() -> None:
+    """Com `--frozen`, uma biblioteca fora do `uv.lock` passaria sem ninguém ver."""
+    commands = re.findall(r"uv sync.*", read_workflows())
+
+    assert set(commands) == {"uv sync --locked"}

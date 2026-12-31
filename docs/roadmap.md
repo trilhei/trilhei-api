@@ -1,0 +1,12 @@
+# Plano
+
+O que vem para o servidor. A ordem geral, com o app, fica no [`trilhei-web`](https://github.com/trilhei/trilhei-web/blob/main/docs/roadmap.md).
+
+| Ordem | Entrega | Especificação | Situação |
+| ----- | ------- | ------------- | -------- |
+| 1 | Base que sobe com um comando | [13, parte 1](specs/13-trilhei-api.md) | Pronta no computador. Falta rodar no GitHub |
+| 2 | Servidor na Vercel e banco no Neon | [13, parte 2](specs/13-trilhei-api.md) | Aprovada, falta o plano |
+| 3 | Contrato com o app | [13, parte 3](specs/13-trilhei-api.md) | Aprovada, falta o plano |
+| 4 | Conta por convite | [8, parte 3](https://github.com/trilhei/trilhei-web/blob/main/docs/specs/08-account-and-sync.md) | Depois do nome e do endereço novos |
+| 5 | Sincronizar tarefas e focos | [8, parte 4](https://github.com/trilhei/trilhei-web/blob/main/docs/specs/08-account-and-sync.md) | Depois da conta |
+| 6 | Mudança para a AWS | Sem especificação | Depois de 30 dias de sincronização sem problema |
