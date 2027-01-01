@@ -1,6 +1,6 @@
 """Campos que se repetem nas entradas da conta."""
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import AfterValidator, Field, SecretStr, StringConstraints
 from pydantic_core import PydanticCustomError
@@ -25,6 +25,9 @@ Code = Annotated[
     StringConstraints(strip_whitespace=True, pattern=r"^[0-9]{3} ?[0-9]{3}$"),
     AfterValidator(lambda code: code.replace(" ", "")),
 ]
+
+# O campo aparece para todos, e quem não usa o autenticador o deixa vazio
+OptionalCode = Code | Literal[""] | None
 
 
 def refuse_half_characters(password: SecretStr) -> SecretStr:

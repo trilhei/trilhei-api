@@ -3,12 +3,13 @@
 from datetime import UTC, datetime
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.auth import passwords
 from src.auth.constants import LinkKind, Role
+from src.auth.credentials import Credentials, check_credentials
 from src.auth.exceptions import (
     AccountExistsError,
     AccountNotFoundError,
@@ -59,7 +60,8 @@ async def create_owner(session: AsyncSession, email: str) -> UUID:
 
 
 async def find_account(session: AsyncSession, email: str) -> UUID:
-    found = await session.scalar(select(Account.id).where(Account.email == email))
+    """A conta que um comando vai mudar, travada na mesma ordem dos pedidos: conta e depois link."""
+    found = await session.scalar(select(Account.id).where(Account.email == email).with_for_update())
     if found is None:
         raise AccountNotFoundError
     return found
@@ -71,3 +73,9 @@ async def get_account(session: AsyncSession, account_id: UUID) -> Account:
     if account is None:
         raise NoSessionError
     return account
+
+
+async def delete_account(session: AsyncSession, secret: str, credentials: Credentials) -> None:
+    """Exclui na hora. O banco apaga junto as sessões e os links da conta."""
+    account = await check_credentials(session, secret, credentials)
+    await session.execute(delete(Account).where(Account.id == account.id))
