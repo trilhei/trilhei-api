@@ -108,6 +108,125 @@
         }
       }
     },
+    "/api/v1/accounts/me": {
+      "get": {
+        "tags": [
+          "accounts"
+        ],
+        "summary": "Get My Account",
+        "operationId": "get_my_account_api_v1_accounts_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountOut"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/accounts/me/authenticator": {
+      "put": {
+        "tags": [
+          "authenticator"
+        ],
+        "summary": "Turn On",
+        "operationId": "turn_on_api_v1_accounts_me_authenticator_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TurnOn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "authenticator"
+        ],
+        "summary": "Create Key",
+        "operationId": "create_key_api_v1_accounts_me_authenticator_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewKey"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeyOut"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
     "/api/v1/password-changes": {
       "post": {
         "tags": [
@@ -315,6 +434,29 @@
   },
   "components": {
     "schemas": {
+      "AccountOut": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "authenticatorOn": {
+            "type": "boolean",
+            "title": "Authenticatoron"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "email",
+          "role",
+          "authenticatorOn"
+        ],
+        "title": "AccountOut"
+      },
       "FieldProblem": {
         "properties": {
           "field": {
@@ -346,6 +488,26 @@
         "additionalProperties": false,
         "type": "object",
         "title": "Health"
+      },
+      "KeyOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "uri": {
+            "type": "string",
+            "title": "Uri"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key",
+          "uri"
+        ],
+        "title": "KeyOut",
+        "description": "A chave só aparece aqui, uma vez."
       },
       "LinkCheck": {
         "properties": {
@@ -430,6 +592,23 @@
         ],
         "title": "NewAccount"
       },
+      "NewKey": {
+        "properties": {
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "format": "password",
+            "title": "Password",
+            "writeOnly": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "password"
+        ],
+        "title": "NewKey"
+      },
       "PasswordChange": {
         "properties": {
           "token": {
@@ -505,6 +684,14 @@
         "title": "Problem",
         "description": "Erro no formato do RFC 9457. O app decide pelo `code`, e o `request_id` acha o registro."
       },
+      "Role": {
+        "type": "string",
+        "enum": [
+          "owner",
+          "guest"
+        ],
+        "title": "Role"
+      },
       "SessionList": {
         "properties": {
           "sessions": {
@@ -573,6 +760,22 @@
             "format": "password",
             "title": "Password",
             "writeOnly": true
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9]{3} ?[0-9]{3}$"
+              },
+              {
+                "type": "string",
+                "const": ""
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
           }
         },
         "additionalProperties": false,
@@ -582,6 +785,21 @@
           "password"
         ],
         "title": "SignIn"
+      },
+      "TurnOn": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[0-9]{3} ?[0-9]{3}$",
+            "title": "Code"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code"
+        ],
+        "title": "TurnOn"
       }
     },
     "securitySchemes": {

@@ -1,11 +1,10 @@
-from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Header, Response
+from fastapi import APIRouter, Response
 
 from src.auth.cookie import clear_session_cookie, set_session_cookie
 from src.auth.credentials import Credentials
-from src.auth.dependencies import AppSecret, CurrentSession, SessionToken
+from src.auth.dependencies import AppSecret, CurrentSession, SessionToken, UserAgent
 from src.auth.sessions import service
 from src.auth.sessions.schemas import SessionList, SessionOut, SignIn
 from src.auth.sessions.service import Browser
@@ -21,9 +20,9 @@ async def sign_in(
     session: DbSession,
     secret: AppSecret,
     old_token: SessionToken,
-    user_agent: Annotated[str, Header(include_in_schema=False)] = "",
+    user_agent: UserAgent = "",
 ) -> None:
-    credentials = Credentials(body.email, body.password)
+    credentials = Credentials(body.email, body.password, body.code or None)
     token = await service.sign_in(session, secret, credentials, Browser(user_agent, old_token))
     set_session_cookie(response, token)
 

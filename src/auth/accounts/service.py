@@ -9,7 +9,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.auth import passwords
 from src.auth.constants import LinkKind, Role
-from src.auth.exceptions import AccountExistsError, AccountNotFoundError, EmailTakenError
+from src.auth.exceptions import (
+    AccountExistsError,
+    AccountNotFoundError,
+    EmailTakenError,
+    NoSessionError,
+)
 from src.auth.links import service as links
 from src.auth.models import Account
 
@@ -58,3 +63,11 @@ async def find_account(session: AsyncSession, email: str) -> UUID:
     if found is None:
         raise AccountNotFoundError
     return found
+
+
+async def get_account(session: AsyncSession, account_id: UUID) -> Account:
+    """A conta de quem está na sessão. Sem ela, a conta foi excluída no meio do pedido."""
+    account = await session.scalar(select(Account).where(Account.id == account_id))
+    if account is None:
+        raise NoSessionError
+    return account

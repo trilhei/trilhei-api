@@ -5,11 +5,17 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from uuid import UUID
 
-from sqlalchemy import ColumnElement, and_, delete, select, update
+from sqlalchemy import ColumnElement, and_, delete, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.auth.cleanup import delete_expired
-from src.auth.constants import LAST_USE_PRECISION, SESSION_IDLE_LIMIT, SESSION_LIFETIME
+from src.auth.constants import (
+    LAST_USE_PRECISION,
+    LIMITED_SESSION_LIFETIME,
+    SESSION_IDLE_LIMIT,
+    SESSION_LIFETIME,
+    Role,
+)
 from src.auth.credentials import Credentials, check_credentials
 from src.auth.exceptions import NoSessionError, SessionNotFoundError
 from src.auth.models import Session
@@ -25,6 +31,7 @@ class SignedIn:
 
     session_id: UUID
     account_id: UUID
+    limited: bool
 
 
 @dataclass(frozen=True)
@@ -40,6 +47,7 @@ def is_open() -> ColumnElement[bool]:
     return and_(
         Session.created_at > now - SESSION_LIFETIME,
         Session.last_used_at > now - SESSION_IDLE_LIMIT,
+        or_(~Session.limited, Session.created_at > now - LIMITED_SESSION_LIFETIME),
     )
 
 
@@ -53,10 +61,13 @@ async def sign_in(
             delete(Session).where(Session.token_hash == hash_token(browser.old_token))
         )
     await delete_expired(session)
-    return await open_session(session, account.id, browser.agent)
+    limited = account.role == Role.OWNER and not account.authenticator_on
+    return await open_session(session, account.id, browser.agent, limited=limited)
 
 
-async def open_session(session: AsyncSession, account_id: UUID, agent: str) -> str:
+async def open_session(
+    session: AsyncSession, account_id: UUID, agent: str, *, limited: bool = False
+) -> str:
     token = create_token()
     now = datetime.now(UTC)
     session.add(
@@ -66,6 +77,7 @@ async def open_session(session: AsyncSession, account_id: UUID, agent: str) -> s
             browser=browser_name(agent),
             created_at=now,
             last_used_at=now,
+            limited=limited,
         )
     )
     await session.flush()
@@ -76,7 +88,7 @@ async def find_session(session: AsyncSession, token: str | None) -> SignedIn:
     if not token:
         raise NoSessionError
     found = await session.execute(
-        select(Session.id, Session.account_id, Session.last_used_at).where(
+        select(Session.id, Session.account_id, Session.last_used_at, Session.limited).where(
             Session.token_hash == hash_token(token), is_open()
         )
     )
@@ -91,7 +103,7 @@ async def find_session(session: AsyncSession, token: str | None) -> SignedIn:
             .where(Session.id == row.id, Session.last_used_at <= now - LAST_USE_PRECISION)
             .values(last_used_at=now)
         )
-    return SignedIn(session_id=row.id, account_id=row.account_id)
+    return SignedIn(session_id=row.id, account_id=row.account_id, limited=row.limited)
 
 
 async def list_sessions(session: AsyncSession, account_id: UUID) -> Sequence[Session]:

@@ -49,6 +49,26 @@ class SessionNotFoundError(ApiError):
     title = "Session not found"
 
 
+class AuthenticatorRequiredError(ApiError):
+    """A sessão da pessoa responsável só serve para ligar o autenticador."""
+
+    status = 403
+    code = "authenticator_required"
+    title = "Turn on the authenticator first"
+
+
+class AuthenticatorAlreadyOnError(ApiError):
+    status = 409
+    code = "authenticator_already_on"
+    title = "The authenticator is already on"
+
+
+class AuthenticatorWithoutKeyError(ApiError):
+    status = 409
+    code = "authenticator_without_key"
+    title = "Ask for a key first"
+
+
 # Os erros daqui para baixo são só dos comandos, e não viram resposta
 class GuestLimitError(Exception):
     """As vagas de convidado acabaram."""

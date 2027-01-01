@@ -2,10 +2,11 @@
 
 from typing import Annotated
 
-from fastapi import Depends, Request
+from fastapi import Depends, Header, Request
 from fastapi.security import APIKeyCookie
 
 from src.auth.constants import SESSION_COOKIE
+from src.auth.exceptions import AuthenticatorRequiredError
 from src.auth.sessions.service import SignedIn, find_session
 from src.config import Settings
 from src.database import DbSession
@@ -25,8 +26,21 @@ def get_secret(request: Request) -> str:
 AppSecret = Annotated[str, Depends(get_secret)]
 
 
-async def get_signed_in(session: DbSession, token: SessionToken) -> SignedIn:
+UserAgent = Annotated[str, Header(include_in_schema=False)]
+
+
+async def get_any_session(session: DbSession, token: SessionToken) -> SignedIn:
     return await find_session(session, token)
 
 
-CurrentSession = Annotated[SignedIn, Depends(get_signed_in)]
+# Também aceita a sessão limitada. Só os endereços que ligam o autenticador a usam
+AnySession = Annotated[SignedIn, Depends(get_any_session)]
+
+
+def refuse_limited(signed_in: AnySession) -> SignedIn:
+    if signed_in.limited:
+        raise AuthenticatorRequiredError
+    return signed_in
+
+
+CurrentSession = Annotated[SignedIn, Depends(refuse_limited)]

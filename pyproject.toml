@@ -7,10 +7,12 @@ requires-python = "==3.15.*"
 dependencies = [
     "alembic>=1.20.1",
     "asyncpg>=0.32.0",
+    "cryptography>=51.0.1",
     "fastapi>=0.170.8",
     "pwdlib[argon2]>=0.4.2",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.4",
+    "pyotp>=2.12.5",
     "sqlalchemy[asyncio]>=2.1.10",
     "uvicorn>=0.58.0",
 ]
@@ -36,6 +38,7 @@ create-module = { cmd = "python -m scripts.create_module", help = "Cria um módu
 create-invitation = { cmd = "python -m src.auth.commands create-invitation", help = "Mostra um link de convite, que vale 7 dias" }
 create-owner = { cmd = "python -m src.auth.commands create-owner ${email}", args = [{ name = "email", options = ["--email"], required = true }], help = "Cria a conta responsável e mostra o link para escolher a senha: --email <e-mail>" }
 create-password-link = { cmd = "python -m src.auth.commands create-password-link ${email}", args = [{ name = "email", options = ["--email"], required = true }], help = "Mostra um link para trocar a senha, que vale 1 hora: --email <e-mail>" }
+disable-authenticator = { cmd = "python -m src.auth.commands disable-authenticator ${email}", args = [{ name = "email", options = ["--email"], required = true }], help = "Desliga o autenticador de quem perdeu o celular: --email <e-mail>" }
 openapi = { cmd = "python -m scripts.export_openapi", help = "Atualiza o openapi.json" }
 contract = { cmd = "python -m scripts.export_openapi --check", help = "Confere se o openapi.json acompanha o código" }
 security = { shell = "uv export --quiet --frozen --no-dev --no-emit-project | pip-audit --disable-pip --require-hashes -r /dev/stdin", help = "Procura biblioteca com falha conhecida" }

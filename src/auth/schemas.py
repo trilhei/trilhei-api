@@ -19,6 +19,13 @@ Email = Annotated[
 
 Token = Annotated[str, StringConstraints(min_length=1, max_length=100, pattern=r"^[\w-]+$")]
 
+# O aplicativo costuma mostrar o código com um espaço no meio
+Code = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, pattern=r"^[0-9]{3} ?[0-9]{3}$"),
+    AfterValidator(lambda code: code.replace(" ", "")),
+]
+
 
 def refuse_half_characters(password: SecretStr) -> SecretStr:
     """O JSON aceita metade de um caractere, e a conta do hash pararia nele."""

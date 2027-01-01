@@ -12,6 +12,7 @@ from pydantic import TypeAdapter, ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.auth.accounts.service import create_owner, find_account
+from src.auth.authenticator.service import turn_off
 from src.auth.constants import MAX_GUESTS
 from src.auth.exceptions import AccountExistsError, AccountNotFoundError, GuestLimitError
 from src.auth.links.service import NewLink, create_invitation, create_password_link
@@ -41,12 +42,18 @@ async def reset_password(session: AsyncSession, app_url: str, email: str) -> str
     return show("Link para trocar a senha", app_url, "password", link)
 
 
+async def disable_authenticator(session: AsyncSession, _: str, email: str) -> str:
+    await turn_off(session, await find_account(session, email))
+    return "Autenticador desligado. Todas as sessões da conta terminaram"
+
+
 WITHOUT_EMAIL: dict[str, Callable[[AsyncSession, str], Awaitable[str]]] = {
     "create-invitation": invite,
 }
 WITH_EMAIL: dict[str, Callable[[AsyncSession, str, str], Awaitable[str]]] = {
     "create-owner": add_owner,
     "create-password-link": reset_password,
+    "disable-authenticator": disable_authenticator,
 }
 
 

@@ -4,7 +4,7 @@ from datetime import datetime
 from enum import StrEnum
 from uuid import UUID, uuid7
 
-from sqlalchemy import CheckConstraint, DateTime, Enum, ForeignKey, Index, String, text
+from sqlalchemy import BigInteger, CheckConstraint, DateTime, Enum, ForeignKey, Index, String, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from src.auth.constants import LinkKind, Role
@@ -29,6 +29,10 @@ class Account(Base):
             name="guest_complete",
         ),
         CheckConstraint("email = lower(email)", name="email_lowercase"),
+        CheckConstraint(
+            "authenticator_step IS NULL OR authenticator_key IS NOT NULL",
+            name="authenticator_has_key",
+        ),
     )
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid7)
@@ -37,9 +41,17 @@ class Account(Base):
     password_hash: Mapped[str | None]
     privacy_accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     adult_confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Cifrada com APP_SECRET
+    authenticator_key: Mapped[bytes | None]
+    # O intervalo do último código aceito. Vazio, o autenticador ainda não foi ligado
+    authenticator_step: Mapped[int | None] = mapped_column(BigInteger)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=text("now()")
     )
+
+    @property
+    def authenticator_on(self) -> bool:
+        return self.authenticator_step is not None
 
 
 class Link(Base):
@@ -79,6 +91,8 @@ class Session(Base):
     browser: Mapped[str] = mapped_column(String(60))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     last_used_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    # Só serve para ligar o autenticador
+    limited: Mapped[bool] = mapped_column(server_default=text("false"))
 
 
 class LoginAttempt(Base):

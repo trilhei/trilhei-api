@@ -7,6 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.auth import attempts, passwords
+from src.auth.authenticator.codes import decrypt_key, find_step
 from src.auth.exceptions import WrongCredentialsError
 from src.auth.models import Account
 
@@ -15,6 +16,7 @@ from src.auth.models import Account
 class Credentials:
     email: str
     password: SecretStr
+    code: str | None = None
 
 
 async def check_credentials(
@@ -34,8 +36,23 @@ async def check_credentials(
         select(Account)
         .where(Account.id == account_id, Account.password_hash == stored)
         .with_for_update()
+        .execution_options(populate_existing=True)
     )
     if account is None:
         raise WrongCredentialsError
+    if account.authenticator_on and not use_code(account, secret, credentials.code):
+        raise WrongCredentialsError
     await attempts.forget_attempts(session, email_code)
     return account
+
+
+def use_code(account: Account, secret: str, code: str | None) -> bool:
+    """Confere o código e guarda o intervalo dele, para não valer de novo."""
+    if code is None or account.authenticator_key is None:
+        return False
+    key = decrypt_key(secret, account.id, account.authenticator_key)
+    step = find_step(key, code, account.authenticator_step)
+    if step is None:
+        return False
+    account.authenticator_step = step
+    return True
