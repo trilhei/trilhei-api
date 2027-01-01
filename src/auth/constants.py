@@ -14,6 +14,7 @@ class LinkKind(StrEnum):
 
 MAX_GUESTS = 10
 INVITATION_LIFETIME = timedelta(days=7)
+PASSWORD_LINK_LIFETIME = timedelta(hours=1)
 # Cada recusa conta a quem tem o convite que aquele e-mail já tem conta
 MAX_REFUSALS = 5
 

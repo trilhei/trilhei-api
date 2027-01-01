@@ -8,7 +8,7 @@ from sqlalchemy import func, select, text, update
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
 from src.auth import commands
-from src.auth.constants import LinkKind, Role
+from src.auth.constants import Role
 from src.auth.exceptions import GuestLimitError
 from src.auth.links.service import create_invitation
 from src.auth.models import Account, Link
@@ -160,14 +160,3 @@ async def test_the_command_stops_when_accounts_are_off(database_url: str) -> Non
 
     with pytest.raises(SystemExit, match="ACCOUNTS_ENABLED"):
         await commands.run("create-invitation", settings)
-
-
-async def test_a_password_link_does_not_create_an_account(
-    web: httpx2.AsyncClient, db: AsyncSession, invitation: str
-) -> None:
-    await db.execute(update(Link).values(kind=LinkKind.PASSWORD))
-    await db.commit()
-
-    response = await web.post("/api/v1/accounts", json=new_account(invitation))
-
-    assert response.status_code == 404

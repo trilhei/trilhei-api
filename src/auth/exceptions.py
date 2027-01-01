@@ -49,5 +49,14 @@ class SessionNotFoundError(ApiError):
     title = "Session not found"
 
 
+# Os erros daqui para baixo são só dos comandos, e não viram resposta
 class GuestLimitError(Exception):
-    """Só um comando cria convites, então este erro não vira resposta."""
+    """As vagas de convidado acabaram."""
+
+
+class AccountExistsError(Exception):
+    """Já existe a conta responsável, ou uma conta com o e-mail dela."""
+
+
+class AccountNotFoundError(Exception):
+    """Nenhuma conta tem este e-mail."""

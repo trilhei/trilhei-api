@@ -34,6 +34,8 @@ migrate = { cmd = "alembic upgrade head", help = "Aplica as migrações no banco
 create-migration = { cmd = "alembic revision --autogenerate --message \"${message}\"", args = [{ name = "message", options = ["--message"], required = true }], help = "Cria uma migração com a diferença entre os modelos e o banco" }
 create-module = { cmd = "python -m scripts.create_module", help = "Cria um módulo: --module <nome>" }
 create-invitation = { cmd = "python -m src.auth.commands create-invitation", help = "Mostra um link de convite, que vale 7 dias" }
+create-owner = { cmd = "python -m src.auth.commands create-owner ${email}", args = [{ name = "email", options = ["--email"], required = true }], help = "Cria a conta responsável e mostra o link para escolher a senha: --email <e-mail>" }
+create-password-link = { cmd = "python -m src.auth.commands create-password-link ${email}", args = [{ name = "email", options = ["--email"], required = true }], help = "Mostra um link para trocar a senha, que vale 1 hora: --email <e-mail>" }
 openapi = { cmd = "python -m scripts.export_openapi", help = "Atualiza o openapi.json" }
 contract = { cmd = "python -m scripts.export_openapi --check", help = "Confere se o openapi.json acompanha o código" }
 security = { shell = "uv export --quiet --frozen --no-dev --no-emit-project | pip-audit --disable-pip --require-hashes -r /dev/stdin", help = "Procura biblioteca com falha conhecida" }

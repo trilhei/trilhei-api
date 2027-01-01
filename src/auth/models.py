@@ -46,10 +46,19 @@ class Link(Base):
     """Endereço de uso único. O código inteiro só existe no link que a pessoa recebe."""
 
     __tablename__ = "links"
+    __table_args__ = (
+        CheckConstraint(
+            "(kind = 'password') = (account_id IS NOT NULL)", name="only_password_has_account"
+        ),
+    )
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid7)
     kind: Mapped[LinkKind] = mapped_column(
         Enum(LinkKind, name="link_kind", values_callable=values_of)
+    )
+    # De quem é a senha que o link troca. Um convite ainda não tem conta
+    account_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("accounts.id", ondelete="CASCADE"), index=True
     )
     token_hash: Mapped[str] = mapped_column(String(64), unique=True)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
