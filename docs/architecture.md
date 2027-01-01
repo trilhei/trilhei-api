@@ -93,6 +93,7 @@ A primeira migração dá à API o acesso a toda tabela criada depois. No comput
 ## Armadilhas
 
 - **Perder `APP_SECRET`** impede abrir as chaves dos autenticadores. Cada pessoa precisa ligar o seu de novo, depois de `disable-authenticator`. Trocar o segredo tem o mesmo efeito. Até lá, entrar responde 401 `wrong_credentials`, como um código errado, para não confirmar a senha a um invasor.
+- **O tempo da resposta mostra um pouco.** Com o autenticador ligado, a senha certa com o código errado demora cerca de 4 ms a mais que a senha errada, na medição de 01/01/2027. A variação é de 8 ms, e a espera depois de 5 erros impede repetir o bastante para notar. E-mail com e sem conta demoram o mesmo.
 - **O cookie é `Secure`.** O Chrome e o Firefox o aceitam em `http://localhost`, e o Safari recusa.
 - **`TimeoutError` dentro de uma rota vira 503 de banco.** Um módulo que chamar outro serviço trata a demora dele antes, no `service.py`.
 - **O commit e a resposta.** No padrão do FastAPI, a resposta sai antes do commit, e a pessoa veria 200 em um commit que falhou. `DbSession` usa `scope="function"` por isso.
