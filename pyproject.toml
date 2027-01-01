@@ -8,6 +8,7 @@ dependencies = [
     "alembic>=1.20.1",
     "asyncpg>=0.32.0",
     "fastapi>=0.170.8",
+    "pwdlib[argon2]>=0.4.2",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.4",
     "sqlalchemy[asyncio]>=2.1.10",
@@ -32,6 +33,7 @@ test = { sequence = ["db", "coverage"], help = "Sobe o banco, roda os testes e m
 migrate = { cmd = "alembic upgrade head", help = "Aplica as migrações no banco do .env" }
 create-migration = { cmd = "alembic revision --autogenerate --message \"${message}\"", args = [{ name = "message", options = ["--message"], required = true }], help = "Cria uma migração com a diferença entre os modelos e o banco" }
 create-module = { cmd = "python -m scripts.create_module", help = "Cria um módulo: --module <nome>" }
+create-invitation = { cmd = "python -m src.auth.commands create-invitation", help = "Mostra um link de convite, que vale 7 dias" }
 openapi = { cmd = "python -m scripts.export_openapi", help = "Atualiza o openapi.json" }
 contract = { cmd = "python -m scripts.export_openapi --check", help = "Confere se o openapi.json acompanha o código" }
 security = { shell = "uv export --quiet --frozen --no-dev --no-emit-project | pip-audit --disable-pip --require-hashes -r /dev/stdin", help = "Procura biblioteca com falha conhecida" }
@@ -84,4 +86,5 @@ dev = [
     "pytest-asyncio>=1.5.0",
     "pytest-cov>=7.1.0",
     "ruff>=0.17.8",
+    "time-machine>=3.6.0",
 ]

@@ -21,8 +21,6 @@ def test_two_pull_requests_cannot_both_add_the_next_migration() -> None:
 
 
 def test_api_02_3_each_migration_runs_from_the_previous_one(config: Config) -> None:
-    # A de exemplo entra junto, para a passagem de uma versão à outra valer desde a primeira
-    config = alembic_config(config.attributes["url"], with_sample=True)
     revisions = [item.revision for item in ScriptDirectory.from_config(config).walk_revisions()]
     assert len(revisions) > 1
 

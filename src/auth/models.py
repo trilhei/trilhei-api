@@ -1,0 +1,57 @@
+"""As tabelas da conta. Ficam juntas, porque a migração as procura em `src/*/models.py`."""
+
+from datetime import datetime
+from enum import StrEnum
+from uuid import UUID, uuid7
+
+from sqlalchemy import CheckConstraint, DateTime, Enum, Index, String, text
+from sqlalchemy.orm import Mapped, mapped_column
+
+from src.auth.constants import LinkKind, Role
+from src.models import Base
+
+
+def values_of(kind: type[StrEnum]) -> list[str]:
+    """O banco guarda `guest`, igual ao contrato. No padrão, ele guardaria `GUEST`."""
+    return [item.value for item in kind]
+
+
+class Account(Base):
+    __tablename__ = "accounts"
+    __table_args__ = (
+        Index(
+            "accounts_one_owner_idx", "role", unique=True, postgresql_where=text("role = 'owner'")
+        ),
+        # A conta responsável nasce por comando, antes de escolher a senha
+        CheckConstraint(
+            "role = 'owner' OR (password_hash IS NOT NULL"
+            " AND privacy_accepted_at IS NOT NULL AND adult_confirmed_at IS NOT NULL)",
+            name="guest_complete",
+        ),
+        CheckConstraint("email = lower(email)", name="email_lowercase"),
+    )
+
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid7)
+    email: Mapped[str] = mapped_column(String(254), unique=True)
+    role: Mapped[Role] = mapped_column(Enum(Role, name="role", values_callable=values_of))
+    password_hash: Mapped[str | None]
+    privacy_accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    adult_confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=text("now()")
+    )
+
+
+class Link(Base):
+    """Endereço de uso único. O código inteiro só existe no link que a pessoa recebe."""
+
+    __tablename__ = "links"
+
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid7)
+    kind: Mapped[LinkKind] = mapped_column(
+        Enum(LinkKind, name="link_kind", values_callable=values_of)
+    )
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    refusals: Mapped[int] = mapped_column(server_default=text("0"))

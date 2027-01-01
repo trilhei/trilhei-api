@@ -8,6 +8,10 @@ services:
     environment:
       ENVIRONMENT: ${ENVIRONMENT:?copie .env.example para .env}
       DATABASE_URL: postgresql+asyncpg://trilhei_api:local-only@db:5432/trilhei
+      # Um .env antigo não tem estes três, e a API sobe com a conta desligada
+      ACCOUNTS_ENABLED: ${ACCOUNTS_ENABLED:-false}
+      APP_URL: ${APP_URL:-}
+      APP_SECRET: ${APP_SECRET:-}
     ports: ["127.0.0.1:${API_PORT:?copie .env.example para .env}:8000"]
     depends_on:
       migrate: { condition: service_completed_successfully }

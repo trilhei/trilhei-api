@@ -16,17 +16,23 @@ from tests.database import TestUrls, alembic_config, recreate_database, url_for
 # Pelo número, porque `localhost` também pode ser IPv6, e o erro de cada caso tem outro nome
 UNUSED_DATABASE = "postgresql+asyncpg://nobody:hidden-password@127.0.0.1:1/none"
 
+APP_URL = "https://app.test"
+
 
 def make_settings(
     environment: Environment = Environment.TEST,
     database_url: str = UNUSED_DATABASE,
     database_timeout: float = 10,
+    accounts_enabled: bool = True,
 ) -> Settings:
     return Settings.model_validate(
         {
             "environment": environment,
             "database_url": database_url,
             "database_timeout": database_timeout,
+            "accounts_enabled": accounts_enabled,
+            "app_url": APP_URL,
+            "app_secret": "only-for-tests-and-long-enough-to-pass",
         }
     )
 
