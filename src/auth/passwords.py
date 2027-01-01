@@ -18,6 +18,12 @@ HASHER = PasswordHash((Argon2Hasher(time_cost=2, memory_cost=19 * 1024, parallel
 # A conta é pesada e travaria os outros pedidos. No máximo quatro por vez, para segurar a memória
 POOL = ThreadPoolExecutor(max_workers=4, thread_name_prefix="password")
 
+# Uma senha sorteada e esquecida. Conferi-la custa o mesmo que conferir a de uma conta
+FAKE_HASH = (
+    "$argon2id$v=19$m=19456,t=2,p=1$vEpv+hodhf8zw9sSeiUgAg"
+    "$MtWhGcktVz7U4nX2hHI/IMg+Wn34Qx5/rA6SVspqbwo"
+)
+
 
 def normalize(password: str) -> str:
     """O mesmo acento pode chegar como um caractere ou como dois, conforme o aparelho."""
@@ -37,3 +43,11 @@ async def protect(password: str, email: str) -> str:
 
 async def hash_password(password: str) -> str:
     return await asyncio.get_running_loop().run_in_executor(POOL, HASHER.hash, normalize(password))
+
+
+async def verify_password(password: str, stored: str | None) -> bool:
+    """Sem um hash guardado, confere a senha falsa, para a demora não mostrar a diferença."""
+    right = await asyncio.get_running_loop().run_in_executor(
+        POOL, HASHER.verify, normalize(password), stored or FAKE_HASH
+    )
+    return right and stored is not None

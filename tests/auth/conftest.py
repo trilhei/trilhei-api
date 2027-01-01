@@ -14,7 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engin
 from sqlalchemy.pool import NullPool
 
 from src.auth.links.service import create_invitation
-from src.auth.models import Account, Link
+from src.auth.models import Account, Link, LoginAttempt
 from src.main import create_app
 from tests.conftest import make_client, make_settings
 
@@ -27,7 +27,8 @@ async def engine(database_url: str) -> AsyncIterator[AsyncEngine]:
     engine = create_async_engine(database_url, poolclass=NullPool)
     yield engine
     async with engine.begin() as connection:
-        for table in (Link, Account):
+        # As sessões somem com a conta
+        for table in (Link, LoginAttempt, Account):
             await connection.execute(delete(table))
     await engine.dispose()
 
@@ -92,3 +93,31 @@ def new_account(token: str, **changes: object) -> dict[str, object]:
         "adultConfirmed": True,
         **changes,
     }
+
+
+@pytest.fixture
+async def account(web: httpx2.AsyncClient, invitation: str) -> str:
+    """Uma conta de convidado. Devolve o e-mail."""
+    assert (await web.post("/api/v1/accounts", json=new_account(invitation))).status_code == 204
+    return EMAIL
+
+
+async def sign_in(
+    web: httpx2.AsyncClient, password: str = PASSWORD, email: str = EMAIL
+) -> httpx2.Response:
+    return await web.post("/api/v1/sessions", json={"email": email, "password": password})
+
+
+@pytest.fixture
+async def signed_in(web: httpx2.AsyncClient, account: str, private: list[str]) -> str:
+    """Entra na conta. Devolve o código do cookie."""
+    assert (await sign_in(web)).status_code == 204
+    private.append(web.cookies["__Host-session"])
+    return web.cookies["__Host-session"]
+
+
+@pytest.fixture
+async def other_device(app: FastAPI) -> AsyncIterator[httpx2.AsyncClient]:
+    async with make_client(app) as client:
+        client.headers["Sec-Fetch-Site"] = "same-origin"
+        yield client

@@ -38,7 +38,8 @@ def make_settings(
 
 
 def make_client(app: FastAPI) -> httpx2.AsyncClient:
-    return httpx2.AsyncClient(transport=httpx2.ASGITransport(app), base_url="http://test")
+    # Em https, porque o cliente só devolve um cookie `Secure` assim
+    return httpx2.AsyncClient(transport=httpx2.ASGITransport(app), base_url=APP_URL)
 
 
 async def get_health(database_url: str, database_timeout: float = 10) -> httpx2.Response:

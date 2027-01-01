@@ -24,6 +24,11 @@ class ApiError(Exception):
     code: ClassVar[str]
     title: ClassVar[str]
 
+    def __init__(self, retry_after: int | None = None) -> None:
+        """`retry_after`: em quantos segundos vale a pena tentar de novo."""
+        super().__init__()
+        self.retry_after = retry_after
+
 
 class DatabaseUnavailableError(ApiError):
     status = 503
@@ -58,7 +63,8 @@ async def handle_api_error(request: Request, error: ApiError) -> Response:
     # Só o tipo da causa vai para o registro, como senha errada ou banco que não responde
     if error.__cause__:
         request.state.cause = type(error.__cause__).__name__
-    return problem_response(request, error.status, error.code, error.title)
+    headers = None if error.retry_after is None else {"Retry-After": str(error.retry_after)}
+    return problem_response(request, error.status, error.code, error.title, headers=headers)
 
 
 async def handle_http_error(request: Request, error: HTTPException) -> Response:
