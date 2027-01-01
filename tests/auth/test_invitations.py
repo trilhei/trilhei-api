@@ -118,6 +118,16 @@ async def test_conta_06_3_an_expired_invitation_frees_the_place(
         assert (await create_invitation(db)).token
 
 
+async def test_conta_06_3_an_invitation_with_five_refusals_frees_the_place(
+    db: AsyncSession, private: list[str]
+) -> None:
+    await add_guests(db, 9)
+    await invite(db, private)
+    await db.execute(update(Link).values(refusals=5))
+
+    assert (await create_invitation(db)).token
+
+
 async def test_conta_06_3_the_responsible_person_does_not_take_a_place(db: AsyncSession) -> None:
     await add_guests(db, 9)
     db.add(Account(email="dona@example.com", role=Role.OWNER))

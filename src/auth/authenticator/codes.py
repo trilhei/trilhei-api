@@ -6,6 +6,7 @@ import time
 from uuid import UUID
 
 import pyotp
+from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 from src.auth.secret import derive
@@ -24,16 +25,26 @@ def encrypt_key(secret: str, account_id: UUID, key: str) -> bytes:
     return nonce + cipher(secret).encrypt(nonce, key.encode(), account_id.bytes)
 
 
-def decrypt_key(secret: str, account_id: UUID, stored: bytes) -> str:
+def decrypt_key(secret: str, account_id: UUID, stored: bytes) -> str | None:
     nonce, encrypted = stored[:NONCE_BYTES], stored[NONCE_BYTES:]
-    return cipher(secret).decrypt(nonce, encrypted, account_id.bytes).decode()
+    try:
+        return cipher(secret).decrypt(nonce, encrypted, account_id.bytes).decode()
+    except InvalidTag:
+        return None
 
 
-def find_step(key: str, code: str, last_step: int | None) -> int | None:
+def find_step(
+    secret: str, account_id: UUID, stored: bytes, code: str, last_step: int | None
+) -> int | None:
     """O intervalo do código, ou `None` se ele está errado, venceu ou não é mais novo que o último.
 
     O anterior e o seguinte também valem, porque o relógio do celular pode estar um pouco fora.
+    Com `APP_SECRET` trocado, a chave não abre, e todo código está errado. Um erro 500 aqui diria
+    a um invasor que a senha está certa.
     """
+    key = decrypt_key(secret, account_id, stored)
+    if key is None:
+        return None
     now = int(time.time()) // STEP_SECONDS
     totp = pyotp.TOTP(key)
     right = [

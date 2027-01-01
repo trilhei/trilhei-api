@@ -24,6 +24,7 @@ def make_settings(
     database_url: str = UNUSED_DATABASE,
     database_timeout: float = 10,
     accounts_enabled: bool = True,
+    app_secret: str = "only-for-tests-and-long-enough-to-pass",  # noqa: S107 - inventado
 ) -> Settings:
     return Settings.model_validate(
         {
@@ -32,7 +33,7 @@ def make_settings(
             "database_timeout": database_timeout,
             "accounts_enabled": accounts_enabled,
             "app_url": APP_URL,
-            "app_secret": "only-for-tests-and-long-enough-to-pass",
+            "app_secret": app_secret,
         }
     )
 

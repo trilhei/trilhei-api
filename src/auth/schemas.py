@@ -10,11 +10,25 @@ from src.auth import passwords
 # Um caractere de controle passaria pelo formato, e o banco não guarda o nulo
 PART = r"[^@\s\x00-\x1f\x7f]+"
 
+MAX_EMAIL = 254
+
+
+def refuse_long(email: str) -> str:
+    """Confere de novo, porque algumas letras viram duas em minúsculas e não caberiam no banco."""
+    if len(email) > MAX_EMAIL:
+        raise PydanticCustomError("string_too_long", "Too long")
+    return email
+
+
 Email = Annotated[
     str,
     StringConstraints(
-        strip_whitespace=True, to_lower=True, max_length=254, pattern=rf"^{PART}@{PART}\.{PART}$"
+        strip_whitespace=True,
+        to_lower=True,
+        max_length=MAX_EMAIL,
+        pattern=rf"^{PART}@{PART}\.{PART}$",
     ),
+    AfterValidator(refuse_long),
 ]
 
 Token = Annotated[str, StringConstraints(min_length=1, max_length=100, pattern=r"^[\w-]+$")]

@@ -2,16 +2,19 @@ import asyncio
 import threading
 from unittest.mock import patch
 
+import pytest
+
 from src.auth import passwords
 
 
-async def test_at_most_four_passwords_are_protected_at_once() -> None:
+@pytest.mark.parametrize("action", ["hash", "verify"])
+async def test_at_most_four_passwords_are_calculated_at_once(action: str) -> None:
     """Cada conta usa 19 MiB. Sem limite, muitos pedidos juntos derrubariam o servidor."""
     lock = threading.Lock()
     running = highest = 0
     pause = threading.Event()
 
-    def slow_hash(_: str) -> str:
+    def slow(*_: str) -> str:
         nonlocal running, highest
         with lock:
             running += 1
@@ -21,8 +24,14 @@ async def test_at_most_four_passwords_are_protected_at_once() -> None:
             running -= 1
         return "hash"
 
-    with patch.object(passwords.HASHER, "hash", slow_hash):
-        await asyncio.gather(*(passwords.hash_password("x") for _ in range(12)))
+    async def calculate() -> None:
+        if action == "hash":
+            await passwords.hash_password("x")
+        else:
+            await passwords.verify_password("x", "hash")
+
+    with patch.object(passwords.HASHER, action, slow):
+        await asyncio.gather(*(calculate() for _ in range(12)))
 
     assert highest == 4
 

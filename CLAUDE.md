@@ -54,7 +54,7 @@ Se o código e os documentos discordarem, avise e corrija o que estiver errado, 
 - Módulo novo nasce de `uv run poe create-module --module <nome>`, e só depois da especificação aprovada.
 - `router.py` não consulta o banco, `service.py` não conhece HTTP, e um módulo usa outro só pelo `service.py`. `tests/test_layers.py` confere os imports proibidos.
 - O banco só muda por migração. Tirar ou renomear uma coluna são duas entregas.
-- Toda rota com banco recebe `DbSession`, que grava tudo ou nada. As duas exceções estão em `docs/architecture.md`.
+- Toda rota com banco recebe `DbSession`, que grava tudo ou nada. As três exceções estão em `docs/architecture.md`.
 - Toda rota que mostra ou muda dado de uma pessoa recebe `CurrentSession` e filtra pela conta dela.
 - Entrada e saída partem de `ApiModel`, e erro de módulo, de `ApiError`.
 - O registro nunca leva corpo, cookie, cabeçalho de acesso, endereço de internet, valor da rota ou mensagem de erro.

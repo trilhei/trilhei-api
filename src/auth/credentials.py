@@ -7,7 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.auth import attempts, passwords
-from src.auth.authenticator.codes import decrypt_key, find_step
+from src.auth.authenticator.codes import find_step
 from src.auth.exceptions import WrongCredentialsError
 from src.auth.models import Account
 
@@ -23,12 +23,14 @@ async def check_credentials(
     session: AsyncSession, secret: str, credentials: Credentials
 ) -> Account:
     """Devolve a conta travada até o fim do pedido, ou recusa sem dizer o que estava errado."""
-    email_code = attempts.code_of(secret, credentials.email)
-    await attempts.count_attempt(session, email_code)
+    # Antes da contagem, que devolve a conexão ao gravar. Depois dela, cada senha na fila
+    # seguraria uma conexão, e o servidor inteiro pararia à espera de outra
     found = await session.execute(
         select(Account.id, Account.password_hash).where(Account.email == credentials.email)
     )
     account_id, stored = found.one_or_none() or (None, None)
+    email_code = attempts.code_of(secret, credentials.email)
+    await attempts.count_attempt(session, email_code)
     if not await passwords.verify_password(credentials.password.get_secret_value(), stored):
         raise WrongCredentialsError
     # A senha pode ter mudado durante a conferência. Travada, a conta não muda até o fim
@@ -50,8 +52,9 @@ def use_code(account: Account, secret: str, code: str | None) -> bool:
     """Confere o código e guarda o intervalo dele, para não valer de novo."""
     if code is None or account.authenticator_key is None:
         return False
-    key = decrypt_key(secret, account.id, account.authenticator_key)
-    step = find_step(key, code, account.authenticator_step)
+    step = find_step(
+        secret, account.id, account.authenticator_key, code, account.authenticator_step
+    )
     if step is None:
         return False
     account.authenticator_step = step

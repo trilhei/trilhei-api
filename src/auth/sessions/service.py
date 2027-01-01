@@ -103,6 +103,8 @@ async def find_session(session: AsyncSession, token: str | None) -> SignedIn:
             .where(Session.id == row.id, Session.last_used_at <= now - LAST_USE_PRECISION)
             .values(last_used_at=now)
         )
+        # Solta a linha já. Dois pedidos segurando cada um a sua travariam ao encerrar todas
+        await session.commit()
     return SignedIn(session_id=row.id, account_id=row.account_id, limited=row.limited)
 
 

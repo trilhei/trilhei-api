@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.auth import attempts
 from src.auth.accounts.service import get_account
-from src.auth.authenticator.codes import decrypt_key, encrypt_key, find_step
+from src.auth.authenticator.codes import encrypt_key, find_step
 from src.auth.constants import AUTHENTICATOR_ISSUER
 from src.auth.credentials import Credentials, check_credentials
 from src.auth.exceptions import (
@@ -53,7 +53,11 @@ async def turn_on(
     email_code = attempts.code_of(secret, account.email)
     await attempts.count_attempt(session, email_code)
     account = await lock_account(session, signed_in.account_id)
-    step = find_step(decrypt_key(secret, account.id, read_key(account)), code, None)
+    # A senha pode ter mudado depois do começo do pedido, e isso encerra as sessões. Sem conferir
+    # de novo, quem perdeu o acesso ligaria o autenticador com a própria chave e ficaria na conta
+    if await session.get(Session, signed_in.session_id) is None:
+        raise NoSessionError
+    step = find_step(secret, account.id, read_key(account), code, None)
     if step is None:
         raise WrongCredentialsError
     account.authenticator_step = step

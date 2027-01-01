@@ -5,6 +5,7 @@ from typing import Annotated
 from fastapi import Depends, Request
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
+from sqlalchemy.exc import TimeoutError as PoolTimeoutError
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
 
 from src.config import Settings
@@ -18,6 +19,8 @@ def create_engine(settings: Settings) -> AsyncEngine:
         pool_pre_ping=True,
         # A mensagem de erro não leva os valores da consulta
         hide_parameters=True,
+        # Uma conta devolve a conexão no meio do pedido, e a próxima espera o mesmo tempo
+        pool_timeout=settings.database_timeout,
         # Um limite para conectar e outro para cada consulta
         connect_args={
             "timeout": settings.database_timeout,
@@ -36,8 +39,8 @@ async def check_database(engine: AsyncEngine, limit: float) -> None:
 
 
 def is_lost(error: Exception) -> bool:
-    """O banco parou de responder, ou a conexão caiu."""
-    return isinstance(error, TimeoutError) or (
+    """O banco parou de responder, a conexão caiu ou nenhuma ficou livre a tempo."""
+    return isinstance(error, (TimeoutError, PoolTimeoutError)) or (
         isinstance(error, DBAPIError) and error.connection_invalidated
     )
 

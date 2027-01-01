@@ -8,7 +8,7 @@ from fastapi import FastAPI
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.auth.models import Session
+from src.auth.models import Link, Session
 from tests.auth.conftest import invite, new_account, sign_in
 from tests.conftest import make_client
 
@@ -155,6 +155,40 @@ async def test_conta_03_11_the_next_sign_in_of_anyone_clears_the_expired(
         assert (await sign_in(other_device, email="bia@example.com")).status_code == 204
 
     assert await db.scalar(select(func.count()).select_from(Session)) == 1
+
+
+async def test_does_not_list_an_expired_session(
+    web: httpx2.AsyncClient, other_device: httpx2.AsyncClient, signed_in: str
+) -> None:
+    now = datetime.now(UTC)
+    await sign_in(other_device)
+    with time_machine.travel(now + timedelta(days=5)):
+        await web.get(SESSIONS)
+    with time_machine.travel(now + timedelta(days=8)):
+        sessions = (await web.get(SESSIONS)).json()["sessions"]
+
+    assert [item["current"] for item in sessions] == [True]
+
+
+async def test_the_next_sign_in_clears_old_links_and_limited_sessions(
+    web: httpx2.AsyncClient,
+    other_device: httpx2.AsyncClient,
+    db: AsyncSession,
+    account: str,
+    owner: str,
+    clock: time_machine.Traveller,
+    private: list[str],
+) -> None:
+    await sign_in(web, email=owner)
+    clock.shift(timedelta(minutes=11))
+    await sign_in(other_device)
+    assert await db.scalar(select(func.count()).select_from(Session)) == 1
+
+    await invite(db, private)
+    clock.shift(timedelta(days=7, minutes=1))
+    await sign_in(other_device)
+
+    assert await db.scalar(select(func.count()).select_from(Link)) == 0
 
 
 async def test_the_last_use_is_written_once_an_hour(

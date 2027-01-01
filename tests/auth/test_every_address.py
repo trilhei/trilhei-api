@@ -8,7 +8,7 @@ import httpx2
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from tests.auth.conftest import invite, new_account, sign_in
+from tests.auth.conftest import enter, invite, new_account, sign_in
 from tests.database import ROOT
 
 PUBLIC = {
@@ -17,6 +17,12 @@ PUBLIC = {
     "POST /api/v1/accounts",
     "POST /api/v1/password-changes",
     "POST /api/v1/sessions",
+}
+
+# O que a sessão da pessoa responsável sem autenticador alcança
+LIMITED = {
+    "POST /api/v1/accounts/me/authenticator",
+    "PUT /api/v1/accounts/me/authenticator",
 }
 
 
@@ -43,7 +49,7 @@ def fill(path: str, value: str) -> str:
 
 
 def test_the_public_list_only_has_addresses_that_exist() -> None:
-    assert set(addresses()) >= PUBLIC | WITH_ID.keys()
+    assert set(addresses()) >= PUBLIC | LIMITED | WITH_ID.keys()
 
 
 @pytest.mark.parametrize("address", [item for item in addresses() if item not in PUBLIC])
@@ -73,3 +79,28 @@ async def test_answers_404_to_another_account(
     response = await web.request(method, fill(path, hers))
 
     assert response.status_code == 404
+
+
+@pytest.mark.parametrize("address", [item for item in addresses() if item not in PUBLIC | LIMITED])
+async def test_conta_03_10_the_limited_session_answers_403(
+    web: httpx2.AsyncClient, owner: str, address: str
+) -> None:
+    assert (await enter(web, None, owner)).status_code == 204
+    method, path = address.split()
+
+    response = await web.request(method, fill(path, str(uuid7())), json={})
+
+    assert (response.status_code, response.json()["code"]) == (403, "authenticator_required")
+
+
+@pytest.mark.parametrize("address", [item for item in addresses() if not item.startswith("GET ")])
+async def test_refuses_to_write_when_the_request_is_not_from_the_app(
+    web: httpx2.AsyncClient, address: str
+) -> None:
+    method, path = address.split()
+
+    response = await web.request(
+        method, fill(path, str(uuid7())), json={}, headers={"Sec-Fetch-Site": "cross-site"}
+    )
+
+    assert (response.status_code, response.json()["code"]) == (403, "not_from_app")

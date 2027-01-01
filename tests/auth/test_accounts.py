@@ -151,7 +151,16 @@ async def test_accepts_passwords_at_the_limits(
 
 @pytest.mark.parametrize(
     "email",
-    ["ana", "ana@x", "a na@x.co", "a@b@x.co", "a\x00@x.co", "\ud800@x.co", "a" * 250 + "@x.co"],
+    [
+        "ana",
+        "ana@x",
+        "a na@x.co",
+        "a@b@x.co",
+        "a\x00@x.co",
+        "\ud800@x.co",
+        "a" * 250 + "@x.co",
+        "\u0130" * 130 + "@x.co",
+    ],
 )
 async def test_refuses_an_email_in_the_wrong_format(
     web: httpx2.AsyncClient, invitation: str, email: str

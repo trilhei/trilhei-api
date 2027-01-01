@@ -5,21 +5,28 @@ A sessão comum dos testes desfaz tudo no fim, e esconderia o que um erro deixou
 
 import logging
 from collections.abc import AsyncIterator, Iterator
+from datetime import UTC, datetime
 
 import httpx2
+import pyotp
 import pytest
+import time_machine
 from fastapi import FastAPI
 from sqlalchemy import delete
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
 from sqlalchemy.pool import NullPool
 
+from src.auth.constants import Role
 from src.auth.links.service import create_invitation
 from src.auth.models import Account, Link, LoginAttempt
+from src.auth.passwords import hash_password
 from src.main import create_app
 from tests.conftest import make_client, make_settings
 
 EMAIL = "ana@example.com"
 PASSWORD = "cinco trilhas na serra"  # noqa: S105 - inventada
+OWNER = "dona@example.com"
+AUTHENTICATOR = "/api/v1/accounts/me/authenticator"
 
 
 @pytest.fixture
@@ -121,3 +128,62 @@ async def other_device(app: FastAPI) -> AsyncIterator[httpx2.AsyncClient]:
     async with make_client(app) as client:
         client.headers["Sec-Fetch-Site"] = "same-origin"
         yield client
+
+
+@pytest.fixture
+def clock() -> Iterator[time_machine.Traveller]:
+    """Relógio parado no começo de um intervalo de código, para o teste escolher quando ele anda."""
+    start = datetime.now(UTC).timestamp() // 30 * 30 + 1
+    with time_machine.travel(start, tick=False) as coordinates:
+        yield coordinates
+
+
+CODES: list[str] = []
+
+
+@pytest.fixture(autouse=True)
+def private_codes(private: list[str]) -> Iterator[None]:
+    """Os códigos também não podem aparecer no registro."""
+    CODES.clear()
+    yield
+    private.extend(CODES)
+
+
+def code_of(key: str, *, steps: int = 0) -> str:
+    CODES.append(pyotp.TOTP(key).at(datetime.now(UTC), counter_offset=steps))
+    return CODES[-1]
+
+
+async def enter(
+    web: httpx2.AsyncClient, code: str | None, email: str = EMAIL, password: str = PASSWORD
+) -> httpx2.Response:
+    return await web.post(
+        "/api/v1/sessions", json={"email": email, "password": password, "code": code}
+    )
+
+
+async def ask_key(web: httpx2.AsyncClient, private: list[str]) -> str:
+    response = await web.post(AUTHENTICATOR, json={"password": PASSWORD})
+    assert response.status_code == 200
+    key: str = response.json()["key"]
+    private.append(key)
+    return key
+
+
+@pytest.fixture
+async def key(
+    clock: time_machine.Traveller, web: httpx2.AsyncClient, signed_in: str, private: list[str]
+) -> str:
+    """Liga o autenticador da conta, e avança até um código que ainda não foi usado."""
+    key = await ask_key(web, private)
+    assert (await web.put(AUTHENTICATOR, json={"code": code_of(key)})).status_code == 204
+    clock.shift(30)
+    return key
+
+
+@pytest.fixture
+async def owner(clock: time_machine.Traveller, db: AsyncSession) -> str:
+    password_hash = await hash_password(PASSWORD)
+    db.add(Account(email=OWNER, role=Role.OWNER, password_hash=password_hash))
+    await db.commit()
+    return OWNER

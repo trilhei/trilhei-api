@@ -59,16 +59,19 @@ Um erro até o passo 6 desfaz o que o pedido gravou. Se o banco parar de respond
 
 ### O que é gravado mesmo quando o pedido falha
 
-São as duas únicas exceções a "grava tudo ou nada". Sem elas, o erro desfaria a própria contagem, e daria para tentar sem limite:
+São as três únicas exceções a "grava tudo ou nada". Sem as duas primeiras, o erro desfaria a própria contagem, e daria para tentar sem limite:
 
 - **Tentativa de senha ou de código**, em `attempts.py`. Ela é somada e gravada antes da conferência, em uma instrução só. Por isso vários pedidos juntos não passam de 5 conferências.
 - **Recusa de um convite**, em `accounts/service.py`, quando o e-mail já tem conta.
+- **Hora do último uso da sessão**, em `sessions/service.py`. Ela é gravada no começo do pedido, para soltar a linha. Dois aparelhos que encerrassem todas as sessões juntos ficariam um à espera do outro.
 
-O commit da tentativa também grava o que o pedido fez antes. Hoje é só a hora do último uso da sessão. Não grave outra coisa antes de chamar `check_credentials`.
+O commit da tentativa também grava o que o pedido fez antes dele. Não grave nada antes de chamar `check_credentials`.
+
+Ele também devolve a conexão ao banco durante a conferência da senha. Por isso a conta é lida antes da contagem, e de novo, com trava, depois da conferência. Com uma consulta entre a contagem e a conferência, 15 logins na fila ocupariam todas as conexões.
 
 ### Ordem das travas
 
-Quem muda a conta trava primeiro a linha dela, e só depois mexe em link ou sessão. Uma ordem diferente pode fazer dois pedidos esperarem um pelo outro.
+Quem muda a conta trava primeiro a linha dela, e só depois mexe em link ou sessão. Uma ordem diferente pode fazer dois pedidos esperarem um pelo outro. Depois da trava, leia de novo o que foi conferido antes dela, porque a senha e as sessões podem ter mudado. `tests/auth/test_simultaneous.py` força essas ordens.
 
 ## Banco
 
@@ -89,7 +92,7 @@ A primeira migração dá à API o acesso a toda tabela criada depois. No comput
 
 ## Armadilhas
 
-- **Perder `APP_SECRET`** impede abrir as chaves dos autenticadores. Cada pessoa precisa ligar o seu de novo, depois de `disable-authenticator`. Trocar o segredo tem o mesmo efeito.
+- **Perder `APP_SECRET`** impede abrir as chaves dos autenticadores. Cada pessoa precisa ligar o seu de novo, depois de `disable-authenticator`. Trocar o segredo tem o mesmo efeito. Até lá, entrar responde 401 `wrong_credentials`, como um código errado, para não confirmar a senha a um invasor.
 - **O cookie é `Secure`.** O Chrome e o Firefox o aceitam em `http://localhost`, e o Safari recusa.
 - **`TimeoutError` dentro de uma rota vira 503 de banco.** Um módulo que chamar outro serviço trata a demora dele antes, no `service.py`.
 - **O commit e a resposta.** No padrão do FastAPI, a resposta sai antes do commit, e a pessoa veria 200 em um commit que falhou. `DbSession` usa `scope="function"` por isso.
