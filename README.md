@@ -71,4 +71,4 @@ Cada PR passa por sete jobs no GitHub Actions (`.github/workflows/ci.yml`).
 | [`docs/decisions.md`](docs/decisions.md) | O que foi decidido, por quê e o que custa |
 | [`docs/roadmap.md`](docs/roadmap.md) | O que vem e em que ordem |
 | [`docs/specs/`](docs/specs/README.md) e [`docs/plans/`](docs/plans/README.md) | O que foi aprovado e como construir |
-| [`CLAUDE.md`](CLAUDE.md) e [`AGENTS.md`](AGENTS.md) | Regras para assistentes de IA |
+| [`AGENTS.md`](AGENTS.md) | Regras para qualquer assistente de IA. O `CLAUDE.md` só aponta para ele |
