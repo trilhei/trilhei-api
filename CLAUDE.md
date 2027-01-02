@@ -63,7 +63,7 @@ Se o código e os documentos discordarem, avise e corrija o que estiver errado, 
 
 ## Estado do plano
 - Especificação 13, parte 1 (base do servidor): pronta em 30/12/2026 ([plano](docs/plans/trilhei-api-setup.md)).
-- Conta por convite (especificação 8, parte 3): construída, da C-02a à C-02e do [plano](https://github.com/trilhei/trilhei-web/blob/main/docs/plans/account.md), e desligada por padrão. Falta a C-02f, que espera a hospedagem.
+- Conta por convite (especificação 8, parte 3): na `main` desde 01/01/2027, da C-02a à C-02e do [plano](https://github.com/trilhei/trilhei-web/blob/main/docs/plans/account.md), e desligada por padrão. Falta a C-02f, que espera a hospedagem.
 - A ordem está em `docs/roadmap.md`, e as tarefas, em [`tasks.md`](https://github.com/trilhei/trilhei-web/blob/main/docs/tasks.md). Uma entrega do servidor por vez, que pode correr ao lado de uma do app (decisão 80).
 
 ## Git
