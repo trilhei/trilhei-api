@@ -6,7 +6,7 @@ from pathlib import Path
 
 from fastapi import FastAPI
 
-from src.config import Environment, Settings
+from src.config import EXAMPLE_SECRET, Environment, Settings
 from src.main import create_app
 
 CONTRACT = Path(__file__).parent.parent / "openapi.json"
@@ -23,7 +23,14 @@ def is_current(app: FastAPI, contract: Path) -> bool:
 def main() -> None:
     # O contrato não usa o banco, então o endereço só precisa ter o formato certo
     settings = Settings.model_validate(
-        {"environment": Environment.LOCAL, "database_url": "postgresql+asyncpg://localhost/none"}
+        {
+            "environment": Environment.LOCAL,
+            "database_url": "postgresql+asyncpg://localhost/none",
+            # O contrato mostra a conta mesmo enquanto ela está desligada na hospedagem
+            "accounts_enabled": True,
+            "app_url": "http://localhost",
+            "app_secret": EXAMPLE_SECRET,
+        }
     )
     app = create_app(settings)
     if "--check" not in sys.argv:

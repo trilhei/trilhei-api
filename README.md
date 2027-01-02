@@ -2,7 +2,7 @@
 
 Servidor do [Trilhei](https://github.com/trilhei/trilhei-web), o app que ajuda a escolher o foco, a trabalhar em uma tarefa por vez e a revisar os estudos. Feito com Python, FastAPI e PostgreSQL.
 
-Por enquanto ele só responde se está funcionando. A conta e a sincronização ainda não existem, e nenhum dado é guardado.
+Ele já tem a conta por convite, desligada por padrão. A sincronização ainda não existe, e nenhuma tarefa é guardada aqui.
 
 ## Rodando no computador
 
@@ -32,6 +32,21 @@ Todos começam com `uv run poe`.
 | `migrate` | Aplica as migrações no banco do `.env` |
 | `create-migration --message "<texto>"` | Cria a migração com a diferença entre os modelos e o banco |
 | `openapi` | Atualiza o `openapi.json` |
+
+### Conta
+
+O `.env.example` já vem com a conta ligada. Em um `.env` antigo, copie dele `ACCOUNTS_ENABLED`, `APP_URL` e `APP_SECRET`. Rode `uv run poe up` antes, porque estes comandos usam o banco.
+
+| Comando | O que faz |
+| ------- | --------- |
+| `create-invitation` | Mostra um link de convite, que vale 7 dias e uma vez |
+| `create-owner --email <e-mail>` | Cria a conta responsável, que é uma só, e mostra o link para escolher a senha |
+| `create-password-link --email <e-mail>` | Mostra um link para trocar a senha, que vale 1 hora e uma vez |
+| `disable-authenticator --email <e-mail>` | Desliga o autenticador de quem perdeu o celular e encerra as sessões |
+
+O link aparece uma vez só. Quem o tem usa o convite ou troca a senha, então entregue-o direto à pessoa. As telas que abrem esses links ainda não existem no app.
+
+No contêiner, o mesmo comando é `docker compose exec api python -m src.auth.commands create-invitation`.
 
 ## Verificação automática
 

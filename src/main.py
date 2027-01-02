@@ -40,6 +40,8 @@ def create_app(settings: Settings) -> FastAPI:
         return Health()
 
     app.include_router(api.router)
+    if settings.accounts_enabled:
+        app.include_router(api.accounts_router)
     add_exception_handlers(app)
     # A última camada adicionada fica por fora: o registro também vê o corpo recusado
     app.add_middleware(BodyLimit, max_size=MAX_BODY_SIZE)
