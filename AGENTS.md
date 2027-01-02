@@ -44,6 +44,18 @@ Uma autorização vale só para o que foi pedido naquele momento.
 
 Se o código e os documentos discordarem, avise e corrija o que estiver errado, sem escolher em silêncio.
 
+## Perguntas antes de cada tarefa
+Uma especificação aprovada ainda pode ter uma regra errada ou com duas leituras. Por isso, nenhuma tarefa vira código, migração ou plano antes desta etapa (decisão 86):
+
+1. **Leia** a ficha, a especificação, o plano e o código que a tarefa toca.
+2. **Escreva "Entendi assim":** cada regra de negócio da tarefa em uma frase, com um exemplo de dado real e o que o app responde.
+3. **Procure o erro** em cada regra, com o [roteiro](https://github.com/trilhei/trilhei-web/blob/main/docs/specs/README.md#roteiro-das-perguntas). As perguntas que já estão na ficha são só o começo.
+4. **Pergunte até não sobrar dúvida que mude o resultado:** uma por vez, com um exemplo, a sua recomendação e o que muda em cada resposta. O que o código ou os documentos respondem não é perguntado.
+5. **Espere a pessoa confirmar o resumo.** Sem nenhuma dúvida, diga o que conferiu e peça a confirmação do mesmo jeito. Sem ninguém para responder, pare e entregue o resumo e as perguntas.
+6. **Registre** cada resposta na especificação, no mesmo PR. O que a pessoa já respondeu não é perguntado de novo.
+
+Uma dúvida que aparece no meio do trabalho para aquela parte e é perguntada. A confirmação é das regras: commit, push e PR continuam sem pedido.
+
 ## Como conversar
 - Responda em português do Brasil, explicando cada mudança e o porquê.
 - Antes de cada aprovação, resuma o que muda na tela, nos dados e no custo, e liste as escolhas que você fez.
@@ -71,6 +83,6 @@ Se o código e os documentos discordarem, avise e corrija o que estiver errado, 
 ## Git
 - Uma branch por entrega: `type/short-description`.
 - Commits: `type(scope): description`, em inglês, no imperativo, até 72 caracteres.
-- PR: título no formato do commit e descrição em português, com problema, requisitos atendidos, o que foi feito, como testar, resultado dos testes e observações. O que não foi feito fica desmarcado.
+- PR: título no formato do commit e descrição em português, com problema, requisitos atendidos, o que foi feito, como testar, regras confirmadas com a pessoa, resultado dos testes e observações. O que não foi feito fica desmarcado.
 - Um segundo agente, que não viu a conversa, revisa antes do pedido de merge ([como](https://github.com/trilhei/trilhei-web/blob/main/docs/specs/14-engineering-rules.md#revisão-do-segundo-agente)).
 - Os commits usam o endereço privado do GitHub (`git config user.email` termina em `users.noreply.github.com`).
